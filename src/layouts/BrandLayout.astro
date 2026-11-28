@@ -1,0 +1,336 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EvidenceStatus from '../components/EvidenceStatus.astro';
+
+interface Plan {
+  name: string;
+  price: string;
+  cycle: string;
+  quota: string;
+  monthlyEquivalent: string;
+  costPerGb: string;
+}
+
+interface Chapter {
+  id: string;
+  title: string;
+  content: string;
+}
+
+interface Brand {
+  order: number;
+  editorialRank: string;
+  slug: string;
+  name: string;
+  enName: string;
+  aliases: string[];
+  sourceFile: string;
+  verifiedDate: string;
+  domain: string;
+  affLink: string;
+  promoCode: string;
+  entryPrice: string;
+  entryQuota: string;
+  planCount: number;
+  summary: string;
+  plans: Plan[];
+  chapters: Chapter[];
+  evidenceStatus: string;
+}
+
+interface Props {
+  brand: Brand;
+}
+
+const { brand } = Astro.props;
+const canonicalUrl = `https://jichangyanxuan.blog/airports/${brand.slug}/`;
+---
+
+<BaseLayout
+  title={`${brand.name}资料档案：套餐价格、线路信息与购买风险｜机场严选`}
+  description={`${brand.name}（${brand.enName}）公开资料档案：包含${brand.planCount}条历史套餐记录、付款周期、流量重置规则、已知限制及长期购买风险提示。`}
+  canonical={canonicalUrl}
+>
+  <div class="swiss-container">
+    <Breadcrumbs
+      items={[
+        { label: '首页', href: '/' },
+        { label: '品牌资料库', href: '/airports/' },
+        { label: brand.name }
+      ]}
+    />
+
+    <header class="brand-header swiss-hero-rule">
+      <div class="brand-header-top">
+        <div>
+          <p class="hero-eyebrow">BRAND PROFILE / #{String(brand.order).padStart(2, '0')} · 编辑展示序位 {brand.editorialRank}</p>
+          <h1 class="page-title">{brand.name}（{brand.enName}）</h1>
+        </div>
+        {brand.affLink && (
+          <a
+            href={brand.affLink}
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+            class="brand-aff-btn"
+          >
+            前往官方推广入口 →
+          </a>
+        )}
+      </div>
+
+      <p class="brand-summary">{brand.summary}</p>
+
+      <EvidenceStatus
+        status="已有资料支持"
+        note={`整理自公开历史档案（核验日期：${brand.verifiedDate}），未进行本站独立登录下单或实测测速。`}
+      />
+
+      <div class="brand-disclosure-note">
+        <strong>推广披露：</strong>本站展示的外部入口链接为委托方提供的专属推广链接，通过该链接注册或购买可能产生推广佣金，但佣金关系不影响风险提示与资料核查。编辑展示顺序不代表服务质量或速度排行。
+      </div>
+    </header>
+
+    <section class="brand-section" id="plans">
+      <h2 class="section-h2">历史套餐价格与每GB参考</h2>
+      <p class="section-note">以下为公开历史记录的结构化整理，金额为整期实付参考，不代表当前商家后台实时在售价格。</p>
+
+      <div class="table-wrap">
+        <table class="brand-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>整期参考价</th>
+              <th>付款周期</th>
+              <th>标注流量额度</th>
+              <th>折合月均</th>
+              <th>理论每GB</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td>{p.price}</td>
+                <td>{p.cycle}</td>
+                <td>{p.quota}</td>
+                <td>{p.monthlyEquivalent}</td>
+                <td>{p.costPerGb}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="brand-layout-grid">
+      <div class="brand-chapters">
+        <h2 class="section-h2">28维度品牌研究档案</h2>
+        {brand.chapters.map((ch) => (
+          <section class="chapter-block" id={`ch-${ch.id}`}>
+            <h3 class="chapter-title">
+              <span class="chapter-num">{ch.id}.</span> {ch.title}
+            </h3>
+            <div class="chapter-content">
+              {ch.content ? (
+                ch.content.split(/\n\n+/).map((para) => {
+                  if (para.trim().startsWith('|')) {
+                    return <p class="chapter-table-ref">（详见上方结构化套餐价格表）</p>;
+                  }
+                  return <p>{para}</p>;
+                })
+              ) : (
+                <p class="chapter-missing">当前公开资料中暂无该项的可靠记录，购买前需向服务商人工核实。</p>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <aside class="brand-toc" aria-label="档案章节目录">
+        <div class="toc-sticky">
+          <div class="toc-heading">档案目录</div>
+          <ul class="toc-list">
+            <li><a href="#plans">套餐价格表</a></li>
+            {brand.chapters.map((ch) => (
+              <li><a href={`#ch-${ch.id}`}>{ch.id}. {ch.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .brand-header {
+    padding: 28px 0 24px;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 32px;
+  }
+
+  .brand-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .brand-aff-btn {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand-aff-btn:hover {
+    background-color: var(--color-accent-hover);
+    color: #FFFFFF;
+    text-decoration: none;
+  }
+
+  .brand-summary {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+    max-width: 760px;
+    margin: 12px 0 16px 0;
+  }
+
+  .brand-disclosure-note {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 10px 14px;
+  }
+
+  .brand-section {
+    margin-bottom: 36px;
+  }
+
+  .section-h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+  }
+
+  .section-note {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0 0 16px 0;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .brand-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .brand-table th,
+  .brand-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand-table th {
+    background: #F1F2F4;
+    border-bottom: 2px solid var(--color-border-strong);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .brand-layout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 240px;
+    gap: 44px;
+    align-items: start;
+  }
+
+  .chapter-block {
+    padding: 20px 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .chapter-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+  }
+
+  .chapter-num {
+    color: var(--color-accent);
+    margin-right: 4px;
+  }
+
+  .chapter-content p {
+    margin: 0 0 10px 0;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--color-text);
+  }
+
+  .chapter-missing,
+  .chapter-table-ref {
+    color: var(--color-text-secondary) !important;
+    font-size: 14px !important;
+  }
+
+  .toc-sticky {
+    position: sticky;
+    top: 88px;
+    border-left: 2px solid var(--color-border);
+    padding-left: 14px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .toc-heading {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .toc-list li {
+    margin-bottom: 6px;
+  }
+
+  .toc-list a {
+    color: var(--color-text-secondary);
+  }
+
+  .toc-list a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 1023px) {
+    .brand-layout-grid {
+      grid-template-columns: 1fr;
+    }
+    .brand-toc {
+      display: none;
+    }
+  }
+</style>

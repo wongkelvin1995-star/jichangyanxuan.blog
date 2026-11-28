@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const targetSlugs = ['vpn-vs-airport', 'vpn-selection', 'vpn-price-comparison', 'vpn-stability', 'vpn-performance', 'provider-compliance'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="2026 VPN严选：服务商、隐私及选购指南｜机场严选"
+  description="2026 VPN 严选专题：严格区分传统商业 VPN 与机场代理订阅服务，解析无日志审计、隐私风险、长期订阅成本与实际适用场景。"
+  eyebrow="TOPIC 04 / VPN SELECTION"
+  h1="2026 VPN 严选与隐私研究专题"
+  lead="传统商业 VPN 与机场代理订阅服务在协议、计费模式、分流机制和隐私边界上存在本质区别。本专题帮助读者避免概念混淆，建立科学的 VPN 选购与成本核算标准。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: 'VPN严选专题' }]}
+  canonical="https://jichangyanxuan.blog/topics/vpn/"
+>
+  <section class="swiss-section" style="padding-top: 0;">
+    <h2 class="swiss-section-title" style="margin-bottom: 20px;">VPN 研究文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '严格区分传统商业 VPN（WireGuard/OpenVPN 全局隧道、按时长不限流量）与机场代理订阅服务。',
+      '核查隐私政策是否包含可追溯的第三方独立安全审计报告，拒绝仅凭“零日志”口号背书。',
+      '核算首期促销价与次年自动续费原价差异，防止长期预付锁定风险。'
+    ]}
+    brandSlugs={['u1s1', 'lingmao', 'firefly']}
+    faqs={[
+      { q: '机场和传统商业 VPN 哪个更好？', a: '两者定位不同：若需要国内直连分流与针对国内宽带的跨境优化，机场代理更灵活；若在海外使用公共 Wi-Fi 且重视企业主体与第三方无日志审计，传统商业 VPN 更合适。' },
+      { q: '免费 VPN 可以用来日常办公或登录重要账号吗？', a: '不建议。免费 VPN 缺乏可持续商业收入，部分产品存在记录浏览元数据、注入广告或植入恶意组件的风险。' },
+      { q: '为什么买两年付 VPN 时特别要注意自动续费？', a: '许多商业 VPN 首期给予大额折扣，但到期后会自动按高昂的标准原价续费，下单后如不需要续期应及时在后台关闭自动续费。' }
+    ]}
+    relatedTopics={[
+      { title: '购买风险研究', href: '/topics/purchase-risk/', desc: '识别长周期自动续费与退款限制陷阱' },
+      { title: '设备兼容研究', href: '/topics/devices/', desc: '不同操作系统下的客户端安全配置' },
+      { title: '品牌信誉研究', href: '/topics/reputation/', desc: '服务商透明度与隐私条款核查' }
+    ]}
+  />
+</TopicLayout>

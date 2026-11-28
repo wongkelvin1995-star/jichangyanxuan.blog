@@ -1,0 +1,839 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import categories from '../../data/categories.json';
+import brands from '../../data/brands.json';
+import { ALL_24_TOPICS, TOPIC_GROUPS } from '../../data/topics-registry';
+
+const rawArticles = await getCollection('articles', ({ data }) => !data.draft);
+// Deduplicate by slug
+const articleMap = new Map(rawArticles.map((a) => [a.slug, a]));
+const allArticles = Array.from(articleMap.values());
+
+const latestUpdate = allArticles
+  .map((a) => a.data.updatedDate)
+  .sort()
+  .pop() || '2026-11-28';
+
+const stats = [
+  { label: '四大核心栏目', value: `${categories.length} 个` },
+  { label: '已发布原创文章', value: `${allArticles.length} 篇` },
+  { label: '已发布研究专题', value: `${ALL_24_TOPICS.length} 个` },
+  { label: '已收录机场品牌', value: `${brands.length} 家` },
+  { label: '品牌研究维度', value: '28 维' },
+  { label: '最近资料更新', value: latestUpdate }
+];
+
+const pillarDetails: Record<string, { intro: string; focus: string[]; repSlugs: string[] }> = {
+  guides: {
+    intro: '从机场品牌信誉、网络质量、套餐成本、设备需求与购买风险出发，建立系统化的机场严选标准，帮助新手及长期用户进行理性选择，避免盲目依赖无依据榜单。',
+    focus: ['2026机场推荐', '靠谱机场选购标准', '机场品牌信誉', '新手购买指南', '机场购买风险', '长期使用价值'],
+    repSlugs: ['selection-criteria', 'reliable-airports', 'provider-exit-risk']
+  },
+  knowledge: {
+    intro: '深入研究 IEPL、IPLC、BGP、CN2、全球节点、网络带宽、延迟、丢包率及晚高峰连接表现，帮助用户理解底层网络技术与营销宣传之间的真实区别。',
+    focus: ['IEPL与IPLC专线', 'BGP与CN2网络', '中转及直连线路', '网络速度与带宽', '延迟与丢包率', '晚高峰网络稳定性'],
+    repSlugs: ['iepl-vs-iplc', 'network-comparison', 'speed-testing']
+  },
+  tutorials: {
+    intro: '围绕 Clash、Shadowrocket、Clash Verge Rev、sing-box 及其他主流客户端，整理第三方订阅支持政策、各操作系统设备兼容性、软件安全来源与常见连接排障。',
+    focus: ['Clash客户端', 'Shadowrocket小火箭', '第三方订阅导入', 'Windows与macOS', 'iOS及Android', '网络故障排查'],
+    repSlugs: ['clash-selection', 'windows-selection', 'ios-selection']
+  },
+  plans: {
+    intro: '研究机场月付、季付、半年付、年付、一次性流量包、优惠活动、每 GB 流量成本及长期订阅风险，帮助不同预算的用户更加全面地评估机场套餐的实际消费价值。',
+    focus: ['机场套餐价格', '月付与年付对比', '每GB流量成本', '高端旗舰套餐', '低预算套餐', '长期订阅成本'],
+    repSlugs: ['long-term-selection', 'cost-per-gb', 'renewal-refund-risk']
+  }
+};
+
+const enrichedPillars = categories.map((c, idx) => {
+  const catArticles = allArticles.filter((a) => a.data.category === c.slug);
+  const meta = pillarDetails[c.slug];
+  const repArticles = meta.repSlugs
+    .map((s) => articleMap.get(s))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a));
+  return {
+    num: `0${idx + 1}`,
+    ...c,
+    count: catArticles.length,
+    intro: meta.intro,
+    focus: meta.focus,
+    repArticles
+  };
+});
+
+const keyDirections = [
+  { label: 'Clash', href: '/topics/clash/' },
+  { label: 'Shadowrocket', href: '/topics/shadowrocket/' },
+  { label: '第三方订阅', href: '/topics/third-party-subscription/' },
+  { label: '机场推荐', href: '/recommend/' },
+  { label: '高速机场', href: '/topics/performance/' },
+  { label: '稳定机场', href: '/articles/stable-airports/' },
+  { label: 'IEPL', href: '/articles/iepl/' },
+  { label: 'IPLC', href: '/articles/iplc/' },
+  { label: 'Steam', href: '/topics/steam/' },
+  { label: 'Netflix', href: '/topics/netflix/' },
+  { label: 'YouTube 4K', href: '/topics/youtube/' },
+  { label: 'ChatGPT', href: '/topics/chatgpt/' },
+  { label: 'Claude', href: '/topics/claude/' },
+  { label: 'Gemini', href: '/topics/gemini/' },
+  { label: '机场套餐', href: '/plans/' },
+  { label: '机场避坑', href: '/topics/purchase-risk/' }
+];
+
+const editorPickSlugs = [
+  'selection-criteria',
+  'reputation-evaluation',
+  'iepl-vs-iplc',
+  'speed-value',
+  'clash-selection',
+  'vpn-vs-airport',
+  'monthly-vs-annual-cost',
+  'provider-exit-risk'
+];
+const editorPicks = editorPickSlugs
+  .map((s) => articleMap.get(s))
+  .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '机场严选 · 文章分类与深度研究中心',
+  description: '机场严选提供机场选购指南、网络知识、Clash与Shadowrocket客户端、第三方订阅、套餐价格分析、Steam、Netflix、ChatGPT及Claude等专题研究。',
+  url: 'https://jichangyanxuan.blog/categories/',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: ALL_24_TOPICS.length,
+    itemListElement: ALL_24_TOPICS.map((t, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: t.title,
+      url: `https://jichangyanxuan.blog${t.href}`
+    }))
+  }
+};
+---
+
+<BaseLayout
+  title="2026机场严选文章分类 - Clash、机场推荐、网络知识与24大研究专题"
+  description="机场严选提供机场选购指南、网络知识、Clash与Shadowrocket客户端、第三方订阅、套餐价格分析、Steam、Netflix、ChatGPT及Claude等专题研究，帮助用户从品牌信誉、网络性能与长期价值出发进行理性选购。"
+  canonical="https://jichangyanxuan.blog/categories/"
+  jsonLd={collectionSchema}
+>
+  <div class="swiss-container">
+    <Breadcrumbs items={[{ label: '首页', href: '/' }, { label: '文章分类与专题中心' }]} />
+
+    <!-- Hero & Intro -->
+    <header class="cat-hero swiss-hero-rule">
+      <p class="hero-eyebrow">AIRPORT SELECTION / KNOWLEDGE INDEX 2026</p>
+      <h1 class="cat-h1">机场严选 · 文章分类与深度研究中心</h1>
+      <p class="cat-subtitle">认真研究每一个品牌，理性对待每一次选择。</p>
+      <p class="cat-slogan">专业研究 · 严格筛选 · 理性消费 · 长期价值</p>
+
+      <div class="cat-intro-copy">
+        <p>
+          机场严选围绕机场品牌信誉、网络线路质量、套餐价格、设备兼容性、客户端使用及购买风险建立系统化的内容研究体系，为不同预算、不同设备及不同使用需求的用户提供具有实际参考价值的选购知识。
+        </p>
+        <p>
+          本站通过四大核心栏目与多维度独立研究专题，持续整理机场品牌档案、专业网络知识、套餐价格研究、客户端使用资讯及长期使用价值分析。
+        </p>
+        <p>
+          从新手第一次购买机场，到 IEPL 与 IPLC 专业线路研究、Clash 与 Shadowrocket 客户端知识、第三方订阅导入、Steam 游戏下载、高清流媒体及 AI 办公等实际使用场景，帮助用户更加全面地了解不同机场服务之间的差异。
+        </p>
+        <p>
+          机场严选关注的不仅是价格与速度，更重视品牌信誉、服务信息透明度、网络稳定性、购买风险及长期使用成本。
+        </p>
+        <p class="cat-intro-goal">
+          我们的核心目标，是让每一位用户能够根据自己的预算及使用需求进行理性选择，而不是盲目依赖缺乏依据的推荐排名。
+        </p>
+      </div>
+
+      <div class="cat-stats-grid" aria-label="内容研究数据统计">
+        {stats.map((s) => (
+          <div class="cat-stat-box">
+            <span class="cat-stat-val">{s.value}</span>
+            <span class="cat-stat-lbl">{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </header>
+
+    <!-- 四大核心栏目 -->
+    <section class="cat-section" aria-labelledby="pillars-heading">
+      <div class="swiss-section-header">
+        <h2 id="pillars-heading" class="cat-h2">四大核心栏目</h2>
+        <a href="/articles/" class="swiss-section-more">浏览全部 {allArticles.length} 篇文章 →</a>
+      </div>
+
+      <div class="swiss-grid-2">
+        {enrichedPillars.map((p) => (
+          <article class="pillar-card swiss-surface swiss-rule-top">
+            <div class="pillar-card-head">
+              <span class="pillar-num">{p.num}</span>
+              <span class="pillar-count">已发布 {p.count} 篇</span>
+            </div>
+            <h3 class="pillar-title">
+              <a href={p.url}>{p.name}</a>
+            </h3>
+            <p class="pillar-intro-text">{p.intro}</p>
+
+            <div class="pillar-focus-tags">
+              {p.focus.map((f) => (
+                <span class="focus-chip">{f}</span>
+              ))}
+            </div>
+
+            <div class="pillar-rep-box">
+              <div class="rep-label">代表性研究文章：</div>
+              <ul class="rep-list">
+                {p.repArticles.map((art) => (
+                  <li>
+                    <a href={`/articles/${art.slug}/`}>{art.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="pillar-footer">
+              <a href={p.url} class="pillar-btn">查看全部 {p.count} 篇文章 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 重点研究方向 -->
+    <section class="cat-section" aria-labelledby="directions-heading">
+      <div class="swiss-surface directions-box">
+        <h2 id="directions-heading" class="directions-title">重点研究方向</h2>
+        <div class="directions-list">
+          {keyDirections.map((d) => (
+            <a href={d.href} class="direction-pill">{d.label}</a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 24大独立研究专题 + 筛选与搜索 -->
+    <section class="cat-section" aria-labelledby="topics24-heading">
+      <div class="swiss-section-header">
+        <h2 id="topics24-heading" class="cat-h2">24 大独立研究专题中心</h2>
+        <span class="topics-total-hint">共 6 大类别 · {ALL_24_TOPICS.length} 个独立专题</span>
+      </div>
+
+      <div class="topic-controls swiss-surface">
+        <div class="topic-filter-tabs" role="tablist" aria-label="专题分类筛选">
+          <button type="button" class="filter-tab is-active" data-group="all">全部专题</button>
+          {TOPIC_GROUPS.map((g) => (
+            <button type="button" class="filter-tab" data-group={g.id}>{g.label}</button>
+          ))}
+        </div>
+
+        <div class="topic-search-wrap">
+          <label for="topic-filter-input" class="sr-only">筛选专题</label>
+          <input
+            id="topic-filter-input"
+            type="search"
+            placeholder="检索专题：Clash、Shadowrocket / 小火箭、Steam、ChatGPT、IEPL、灵动云..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div id="topic-empty-state" class="swiss-surface topic-empty" hidden>
+        未找到匹配的专题，请尝试更换关键词或点击「全部专题」重置筛选。
+      </div>
+
+      <div class="topic-groups-container" id="topic-groups-container">
+        {TOPIC_GROUPS.map((grp) => {
+          const groupTopics = ALL_24_TOPICS.filter((t) => t.group === grp.id);
+          return (
+            <section class="topic-group-block" data-group-section={grp.id}>
+              <h3 class="topic-group-title">{grp.fullTitle}</h3>
+              <div class="topic-4-grid">
+                {groupTopics.map((t) => (
+                  <a
+                    href={t.href}
+                    class="topic-item-card swiss-surface"
+                    data-topic-card
+                    data-group={t.group}
+                    data-search-text={`${t.title} ${t.desc} ${t.keywords.join(' ')} ${t.groupLabel} 灵动云 暮光 飞猫 大佬 飞V 浪网 隐形人 梯子云 无忧 Firefly 全球云 灵猫 闪跃 跨界云 Sogo U1S1 唯兔云`.toLowerCase()}
+                  >
+                    <div class="ti-top">
+                      <span class="ti-num">{t.num}</span>
+                      <span class="ti-group">{t.groupLabel}</span>
+                    </div>
+                    <h4 class="ti-title">{t.title}</h4>
+                    <p class="ti-desc">{t.desc}</p>
+                    <span class="ti-link">进入专题 →</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 编辑精选与深度阅读 -->
+    <section class="cat-section" aria-labelledby="picks-heading">
+      <div class="swiss-section-header">
+        <h2 id="picks-heading" class="cat-h2">机场严选 · 编辑精选与深度阅读</h2>
+        <a href="/archives/" class="swiss-section-more">按年月归档浏览 →</a>
+      </div>
+
+      <div class="swiss-grid-2">
+        {editorPicks.map((art) => (
+          <article class="pick-card swiss-surface swiss-rule-top">
+            <div class="pick-meta">
+              <a href={`/${art.data.category}/`} class="pick-cat">{art.data.categoryName}</a>
+              <span>·</span>
+              <time datetime={art.data.updatedDate}>更新于 {art.data.updatedDate}</time>
+            </div>
+            <h3 class="pick-title">
+              <a href={`/articles/${art.slug}/`}>{art.data.title}</a>
+            </h3>
+            <p class="pick-desc">{art.data.description}</p>
+            <a href={`/articles/${art.slug}/`} class="pick-read">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 本站购买说明 -->
+    <section class="cat-section" aria-labelledby="purchase-note-heading">
+      <div class="purchase-note-box swiss-surface swiss-rule-top">
+        <h2 id="purchase-note-heading">通过机场严选了解品牌，理性选择适合自己的套餐</h2>
+        <p>
+          本站提供机场品牌档案、套餐资料、客户端知识及专业研究内容，帮助用户在购买前了解不同网络服务的实际区别。
+        </p>
+        <p>
+          部分品牌入口包含商业推广链接，本站可能获得相应推广收益。本站不向用户额外收取注册、购买及订阅服务费用，实际套餐价格以对应品牌结算页面为准。所有品牌推荐或资料整理均秉持独立核查标准，不以商业推广关系影响风险提示。
+        </p>
+        <div class="quick-links-row">
+          <a href="/recommend/">本站机场推荐</a>
+          <a href="/airports/">全部品牌档案</a>
+          <a href="/plans/">套餐价格对比</a>
+          <a href="/methodology/">研究评价标准</a>
+          <a href="/disclosure/">推广关系披露</a>
+          <a href="/contact/">联系与资料纠错</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const tabs = document.querySelectorAll('.filter-tab') as NodeListOf<HTMLButtonElement>;
+  const searchInput = document.getElementById('topic-filter-input') as HTMLInputElement | null;
+  const groupSections = document.querySelectorAll('[data-group-section]') as NodeListOf<HTMLElement>;
+  const topicCards = document.querySelectorAll('[data-topic-card]') as NodeListOf<HTMLElement>;
+  const emptyState = document.getElementById('topic-empty-state');
+
+  let activeGroup = 'all';
+
+  function applyTopicFilter() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    let totalVisible = 0;
+
+    topicCards.forEach((card) => {
+      const cardGroup = card.getAttribute('data-group') || '';
+      const searchText = card.getAttribute('data-search-text') || '';
+      const matchGroup = activeGroup === 'all' || cardGroup === activeGroup;
+      const matchQuery = !q || searchText.includes(q);
+      const show = matchGroup && matchQuery;
+      card.hidden = !show;
+      if (show) totalVisible++;
+    });
+
+    groupSections.forEach((sec) => {
+      const hasVisible = Array.from(sec.querySelectorAll('[data-topic-card]')).some(
+        (el) => !(el as HTMLElement).hidden
+      );
+      sec.hidden = !hasVisible;
+    });
+
+    if (emptyState) {
+      emptyState.hidden = totalVisible > 0;
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      activeGroup = tab.getAttribute('data-group') || 'all';
+      applyTopicFilter();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyTopicFilter);
+</script>
+
+<style>
+  .cat-hero {
+    padding: 36px 0 32px;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 40px;
+  }
+
+  .cat-h1 {
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 10px 0;
+    color: var(--color-text);
+  }
+
+  .cat-subtitle {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 6px 0;
+    color: var(--color-text);
+  }
+
+  .cat-slogan {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+    margin: 0 0 20px 0;
+  }
+
+  .cat-intro-copy {
+    max-width: 880px;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+  }
+
+  .cat-intro-copy p {
+    margin: 0 0 12px 0;
+  }
+
+  .cat-intro-goal {
+    color: var(--color-text);
+    font-weight: 600;
+    margin-bottom: 0 !important;
+  }
+
+  .cat-stats-grid {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .cat-stat-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 14px 16px;
+  }
+
+  .cat-stat-val {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 2px;
+  }
+
+  .cat-stat-lbl {
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .cat-section {
+    margin-bottom: 48px;
+  }
+
+  .cat-h2 {
+    font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* Four Pillars */
+  .pillar-card {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color var(--transition-fast);
+  }
+
+  .pillar-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .pillar-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pillar-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .pillar-count {
+    font-size: 12.5px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 2px 10px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .pillar-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .pillar-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .pillar-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .pillar-intro-text {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+
+  .pillar-focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .focus-chip {
+    font-size: 12.5px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 3px 10px;
+    color: var(--color-text);
+  }
+
+  .pillar-rep-box {
+    border-top: 1px solid var(--color-border);
+    padding-top: 14px;
+  }
+
+  .rep-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .rep-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .rep-list a {
+    color: var(--color-text);
+  }
+
+  .rep-list a:hover {
+    color: var(--color-accent);
+  }
+
+  .pillar-footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 14px;
+  }
+
+  .pillar-btn {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  /* Key Directions */
+  .directions-box {
+    padding: 24px 28px;
+  }
+
+  .directions-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 14px 0;
+  }
+
+  .directions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .direction-pill {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .direction-pill:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* 24 Topics & Filter */
+  .topics-total-hint {
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .topic-controls {
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .topic-filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-tab {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 6px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+
+  .filter-tab:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .filter-tab.is-active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #FFFFFF;
+  }
+
+  .topic-search-wrap input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14.5px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+  }
+
+  .topic-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--color-text-secondary);
+    margin-bottom: 20px;
+  }
+
+  .topic-groups-container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .topic-group-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--color-border-strong);
+  }
+
+  .topic-4-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .topic-item-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px;
+    text-decoration: none;
+    color: var(--color-text);
+    border-top: 2px solid var(--color-border-strong);
+    transition: border-color var(--transition-fast);
+  }
+
+  .topic-item-card[hidden] {
+    display: none;
+  }
+
+  .topic-item-card:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .ti-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .ti-num {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .ti-group {
+    font-size: 11.5px;
+    color: var(--color-text-secondary);
+    background: var(--color-bg);
+    padding: 2px 7px;
+    border: 1px solid var(--color-border);
+  }
+
+  .ti-title {
+    margin: 0 0 8px 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .ti-desc {
+    margin: 0 0 14px 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+
+  .ti-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  /* Editor Picks */
+  .pick-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pick-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .pick-cat {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .pick-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .pick-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .pick-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .pick-desc {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+
+  .pick-read {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* Purchase Note */
+  .purchase-note-box {
+    padding: 28px;
+  }
+
+  .purchase-note-box h2 {
+    font-size: 20px;
+    margin: 0 0 12px 0;
+  }
+
+  .purchase-note-box p {
+    margin: 0 0 12px 0;
+    font-size: 14.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.8;
+    max-width: 880px;
+  }
+
+  .quick-links-row {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1023px) {
+    .cat-stats-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .topic-4-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .cat-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topic-4-grid {
+      grid-template-columns: 1fr;
+    }
+    .pillar-card, .purchase-note-box, .directions-box {
+      padding: 20px;
+    }
+  }
+</style>

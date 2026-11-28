@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import brands from '../../data/brands.json';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+articles.sort((a, b) => (a.data.featuredOrder ?? 999) - (b.data.featuredOrder ?? 999));
+
+const corePages = [
+  { label: '首页', href: '/' },
+  { label: '选购指南', href: '/guides/' },
+  { label: '网络知识', href: '/knowledge/' },
+  { label: '使用教程', href: '/tutorials/' },
+  { label: '套餐分析', href: '/plans/' },
+  { label: '优质机场推荐与对比', href: '/recommend/' },
+  { label: '品牌资料库', href: '/airports/' },
+  { label: '全部原创文章', href: '/articles/' },
+  { label: '八维严选标准', href: '/methodology/' },
+  { label: '文章归档', href: '/archives/' },
+  { label: '关于本站', href: '/about/' },
+  { label: '联系与纠错', href: '/contact/' },
+  { label: '推广披露', href: '/disclosure/' },
+  { label: '隐私政策', href: '/privacy/' }
+];
+
+const topicPages = [
+  { label: '品牌信誉与运营可靠性研究', href: '/topics/reputation/' },
+  { label: '高速机场与网络性能评估', href: '/topics/performance/' },
+  { label: 'IEPL / IPLC 专业线路专题', href: '/topics/network/' },
+  { label: '2026 VPN 严选专题', href: '/topics/vpn/' },
+  { label: '多设备与客户端兼容研究', href: '/topics/devices/' },
+  { label: '机场购买风险研究中心', href: '/topics/purchase-risk/' }
+];
+---
+
+<TopicLayout
+  title="HTML网站地图｜机场严选"
+  description="机场严选全站 HTML 网站地图：汇总核心栏目、研究专题、18家品牌档案与全部已发布原创文章。"
+  eyebrow="SITEMAP"
+  h1="全站地图"
+  lead="提供清晰可读的全站结构导航，方便读者与搜索引擎快速定位所有正式页面。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '网站地图' }]}
+  canonical="https://jichangyanxuan.blog/sitemap/"
+>
+  <div class="sitemap-grid swiss-grid-2">
+    <section class="sitemap-block swiss-surface">
+      <h2>核心栏目与站点页面</h2>
+      <ul>
+        {corePages.map((p) => (
+          <li><a href={p.href}>{p.label}</a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sitemap-block swiss-surface">
+      <h2>六大垂直研究专题</h2>
+      <ul>
+        {topicPages.map((p) => (
+          <li><a href={p.href}>{p.label}</a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <section class="sitemap-block swiss-surface" style="margin-top: 24px;">
+    <h2>18 家品牌研究档案</h2>
+    <ul class="cols-3">
+      {brands.map((b) => (
+        <li><a href={`/airports/${b.slug}/`}>{b.name}（{b.enName}）</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sitemap-block swiss-surface" style="margin-top: 24px;">
+    <h2>全部已发布原创文章（{articles.length} 篇）</h2>
+    <ul class="cols-2">
+      {articles.map((a) => (
+        <li><a href={`/articles/${a.slug}/`}>{a.data.title}</a></li>
+      ))}
+    </ul>
+  </section>
+</TopicLayout>
+
+<style>
+  .sitemap-block { padding: 22px 24px; }
+  .sitemap-block h2 { font-size: 18px; margin: 0 0 14px 0; border-bottom: 1px solid var(--color-border); padding-bottom: 8px; }
+  .sitemap-block ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.9; }
+  .cols-3 { columns: 3; column-gap: 24px; }
+  .cols-2 { columns: 2; column-gap: 24px; }
+  @media (max-width: 767px) {
+    .cols-3, .cols-2 { columns: 1; }
+  }
+</style>

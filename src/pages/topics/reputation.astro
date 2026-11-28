@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const targetSlugs = ['reliable-airports', 'reputation-evaluation', 'established-airports', 'provider-history', 'provider-compliance', 'brand-comparison', 'mainstream-airports', 'global-airports'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="机场品牌信誉、口碑与运营可靠性研究｜机场严选"
+  description="机场品牌信誉专题：聚焦机场服务商运营历史核查、信息透明度判断、真实口碑鉴别与跑路风险识别，建立客观的品牌可信度评估视角。"
+  eyebrow="TOPIC 01 / REPUTATION"
+  h1="品牌信誉与运营可靠性研究"
+  lead="在本站的八维严选体系中，运营可靠性与信息透明度合计占据 40% 的研究权重。本专题汇总关于如何核查运营历史、识别真实口碑与排查服务商风险的核心研究。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '品牌信誉专题' }]}
+  canonical="https://jichangyanxuan.blog/topics/reputation/"
+>
+  <section class="swiss-section" style="padding-top: 0;">
+    <h2 class="swiss-section-title" style="margin-bottom: 20px;">专题核心文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '交叉核查公开历史档案与网页存档，不将域名 WHOIS 年限或宣传文案直接视作合法经营资质。',
+      '重点排查套餐口径冲突（如年付总额 vs 每月重置描述不一致）与关键条款缺失项。',
+      '剔除无时间锚点、无本地宽带上下文的匿名好评或情绪化差评，只采信可复现细节。'
+    ]}
+    brandSlugs={['lingdongyun', 'twilight', 'breezenet', 'flycat', 'dalaoyun', 'flyv']}
+    faqs={[
+      { q: '成立时间久的“老牌机场”就一定不会停运吗？', a: '不一定。运营历史长说明团队过去具备一定运维与现金流管理能力，但仍可能面临团队交接、上游线路变更或政策波动，首次购买仍建议月付验证。' },
+      { q: '如何判断一条用户评价是不是推广软文？', a: '观察评价是否同时写明了使用时间、本地宽带运营商、具体套餐档位与客观缺点；只谈优点且附带高返佣跳转链接的评价参考价值有限。' },
+      { q: '为什么部分品牌档案会标注“资料有限”或“口径冲突”？', a: '当不同公开来源对同一套餐描述矛盾，或服务商未公开完整退款与隐私条款时，本站会如实标注风险与缺失项，不以主观臆测填补空白。' }
+    ]}
+    relatedTopics={[
+      { title: '购买风险研究', href: '/topics/purchase-risk/', desc: '10项购买前检查清单与年付预付风险分析' },
+      { title: '高速机场研究', href: '/topics/performance/', desc: '带宽辨析、可复现测速与晚高峰稳定性评估' },
+      { title: '专业线路研究', href: '/topics/network/', desc: 'IEPL、IPLC、BGP与中转线路宣传核查' }
+    ]}
+  />
+</TopicLayout>

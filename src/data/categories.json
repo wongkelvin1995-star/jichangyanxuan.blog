@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "guides",
+    "name": "选购指南",
+    "description": "从品牌信誉、需求及风险出发进行理性选择",
+    "url": "/guides/"
+  },
+  {
+    "slug": "knowledge",
+    "name": "网络知识",
+    "description": "理解线路、带宽、延迟与实际网络性能",
+    "url": "/knowledge/"
+  },
+  {
+    "slug": "tutorials",
+    "name": "使用教程",
+    "description": "覆盖主流操作系统、客户端及设备",
+    "url": "/tutorials/"
+  },
+  {
+    "slug": "plans",
+    "name": "套餐分析",
+    "description": "比较真实价格、流量、长期成本及购买风险",
+    "url": "/plans/"
+  }
+]

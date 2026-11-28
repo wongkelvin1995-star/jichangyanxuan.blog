@@ -1,0 +1,41 @@
+---
+interface Props {
+  status: '已有资料支持' | '服务商公开声明' | '资料有限' | '尚无实测记录' | '已核实风险';
+  note?: string;
+}
+
+const { status, note } = Astro.props;
+---
+
+<div class="evidence-badge-box">
+  <span class="evidence-label">证据状态：</span>
+  <strong class:list={['evidence-status', { 'is-risk': status === '已核实风险' }]}>{status}</strong>
+  {note && <span class="evidence-note"> — {note}</span>}
+</div>
+
+<style>
+  .evidence-badge-box {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-border-strong);
+    padding: 10px 14px;
+    font-size: 13.5px;
+    margin: 16px 0;
+  }
+
+  .evidence-label {
+    color: var(--color-text-secondary);
+  }
+
+  .evidence-status {
+    color: var(--color-text);
+  }
+
+  .evidence-status.is-risk {
+    color: var(--color-accent);
+  }
+
+  .evidence-note {
+    color: var(--color-text-secondary);
+  }
+</style>

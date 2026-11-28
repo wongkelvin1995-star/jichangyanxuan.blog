@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import categories from '../../data/categories.json';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({
+    params: { slug: c.slug },
+    props: { category: c }
+  }));
+}
+
+const { category } = Astro.props;
+const articles = await getCollection('articles', ({ data }) => !data.draft && data.category === category.slug);
+---
+
+<BaseLayout
+  title={`${category.name}分类归档｜机场严选`}
+  description={category.description}
+  canonical={`https://jichangyanxuan.blog${category.url}`}
+  noindex={true}
+>
+  <div class="swiss-container">
+    <Breadcrumbs
+      items={[
+        { label: '首页', href: '/' },
+        { label: '分类中心', href: '/categories/' },
+        { label: category.name }
+      ]}
+    />
+    <header class="swiss-hero-rule" style="padding: 28px 0 20px; border-bottom: 1px solid var(--color-border); margin-bottom: 28px;">
+      <p class="hero-eyebrow">CATEGORY ARCHIVE</p>
+      <h1 class="page-title">{category.name}</h1>
+      <p style="margin: 0; color: var(--color-text-secondary);">
+        本页为分类归档视图，主栏目页请访问 <a href={category.url}>{category.name} 主页 →</a>
+      </p>
+    </header>
+    <ArticleGrid articles={articles} />
+  </div>
+</BaseLayout>

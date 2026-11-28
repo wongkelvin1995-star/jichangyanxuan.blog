@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const checklistItems = [
+  '是否了解套餐整期实际支付价格（而非仅看折合月均价）？',
+  '是否了解流量重置规则（自然月、每30天或一次性总量包）？',
+  '是否确认自己常用的操作系统与设备兼容该服务？',
+  '是否确认所选套餐档位包含所需的第三方订阅或专用客户端？',
+  '是否阅读退款条款（是否支持退款、扣除标准与优惠订单限制）？',
+  '是否了解有效售后联系方式与工单入口？',
+  '是否核查公开运营资料及不同来源间是否存在口径冲突？',
+  '是否了解服务商隐私政策及日志/账号保护边界？',
+  '是否充分评估了季付、年付等长期预付款的沉没风险？',
+  '是否准备好保存订单号、付款凭证与官方条款截图？'
+];
+
+const riskThemes = [
+  { title: '运营中断风险', desc: '上游线路波动、现金流失衡或域名阻断导致的突发性服务中断及应对策略。' },
+  { title: '长期付款风险', desc: '月付、季付与年付在资金锁定、灵活退出权与沉没成本上的本质区别。' },
+  { title: '信息透明度', desc: '如何识别套餐口径冲突、隐藏倍率与未明示的门槛限制。' },
+  { title: '线路宣传风险', desc: '如何核查 IEPL/IPLC 专线、千兆带宽与多线中转的宣传依据。' },
+  { title: '退款风险', desc: '虚拟订阅商品常见的“概不退换”或优惠订单不退条款核查。' },
+  { title: '账户安全', desc: '独立邮箱注册、高强度密码与订阅链接 URL 凭证保护规范。' },
+  { title: '隐私风险', desc: '区分有审计依据的隐私声明与空泛的“零日志”口号。' },
+  { title: '服务变更', desc: '续费价格调整、节点倍率上调或订阅政策收紧后的重新评估方法。' }
+];
+
+const targetSlugs = ['provider-exit-risk', 'long-term-selection', 'provider-reliability', 'service-transparency', 'renewal-refund-risk', 'monthly-vs-annual-cost', 'privacy-policy-checklist', 'purchase-records'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="机场购买风险研究中心：运营可靠性、年付风险与服务商检查清单｜机场严选"
+  description="机场购买风险研究中心：提供可交互的10项购买前检查清单，系统拆解运营中断、年付预付、退款限制、信息透明度与账号隐私等核心购买风险。"
+  eyebrow="TOPIC 06 / PURCHASE RISK CENTER"
+  h1="机场购买风险研究中心"
+  lead="本中心专注于帮助用户在付款前识别潜在风险、整理已核查信息并控制试错成本。检查清单不能保证任何品牌绝对安全，但能显著减少信息不对称造成的损失。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '购买风险研究中心' }]}
+  canonical="https://jichangyanxuan.blog/topics/purchase-risk/"
+>
+  <section class="checklist-box swiss-surface" aria-labelledby="checklist-heading">
+    <div class="checklist-header">
+      <div>
+        <h2 id="checklist-heading">购买前 10 项交互式检查清单</h2>
+        <p class="checklist-sub">勾选您已向目标服务商核实的项目，系统将实时统计您的核查完成度（本地浏览器运行，不上传任何数据）。</p>
+      </div>
+      <div class="checklist-score" id="checklist-progress" aria-live="polite">已完成 0 / 10 项</div>
+    </div>
+
+    <ul class="checklist-list" id="risk-checklist">
+      {checklistItems.map((item, idx) => (
+        <li>
+          <label class="checklist-label">
+            <input type="checkbox" class="risk-checkbox" data-idx={idx} />
+            <span>{idx + 1}. {item}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+
+    <div class="checklist-footer">
+      <p id="checklist-advice" class="checklist-advice">
+        提示：建议至少确认前 6 项基础条款后再进行小额月付试错；若准备购买半年付或年付，建议全部 10 项均已核实。
+      </p>
+      <button type="button" id="reset-checklist" class="reset-btn">重置清单</button>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <h2 class="swiss-section-title" style="margin-bottom: 18px;">八大核心购买风险专题</h2>
+    <div class="swiss-grid-2">
+      {riskThemes.map((t, i) => (
+        <div class="risk-theme-card swiss-surface">
+          <span class="risk-num">0{i + 1}</span>
+          <h3>{t.title}</h3>
+          <p>{t.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <h2 class="swiss-section-title" style="margin-bottom: 18px;">购买风险深度研究文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '优先控制单次预付敞口：坚持“首月月付验证 → 稳定后再考虑季付”的渐进策略。',
+      '核查优惠订单与退款豁免条款，避免因特价折扣丧失基础售后退出权。',
+      '保存下单时的商品截图、订单号与付款回执，并避免主账号邮箱密码复用。'
+    ]}
+    brandSlugs={['lingdongyun', 'flashleap', 'sogo', 'v2cloud']}
+    faqs={[
+      { q: '为什么不建议新手上来就买“买一年送一年”的年付机场？', a: '超长周期大额预付会锁定全部资金，一旦后期出现线路缩水、本地宽带不匹配或服务停运，沉没成本极高且多数不予退款。' },
+      { q: '遇到套餐资料“口径冲突”怎么办？', a: '例如部分第三方站写“每月重置”，另一些写“全年总量”，下单前务必向目标品牌工单或客服获取书面确认并截图留存。' }
+    ]}
+    relatedTopics={[
+      { title: '品牌信誉研究', href: '/topics/reputation/', desc: '排查运营历史与信息透明度' },
+      { title: '设备兼容研究', href: '/topics/devices/', desc: '避免下单后才发现设备或客户端不兼容' },
+      { title: 'VPN严选', href: '/topics/vpn/', desc: '对比商业 VPN 的退款保证与自动续费规则' }
+    ]}
+  />
+</TopicLayout>
+
+<script>
+  const checkboxes = document.querySelectorAll('.risk-checkbox') as NodeListOf<HTMLInputElement>;
+  const progressEl = document.getElementById('checklist-progress');
+  const adviceEl = document.getElementById('checklist-advice');
+  const resetBtn = document.getElementById('reset-checklist');
+
+  function updateChecklistState() {
+    const total = checkboxes.length;
+    const checked = Array.from(checkboxes).filter((c) => c.checked).length;
+    if (progressEl) {
+      progressEl.textContent = `已完成 ${checked} / ${total} 项`;
+    }
+    if (adviceEl) {
+      if (checked === total) {
+        adviceEl.textContent = '已完成全部 10 项核查。建议仍从短周期（如月付）开始实际验证，并保存好订单与条款凭证。';
+      } else if (checked >= 6) {
+        adviceEl.textContent = `已核查 ${checked} 项。建议继续确认剩余风险项（尤其是退款与预付风险）后再决定付款周期。`;
+      } else {
+        adviceEl.textContent = '提示：当前仍有较多核心条款未确认，不建议直接下单大额或长周期套餐。';
+      }
+    }
+  }
+
+  checkboxes.forEach((cb) => cb.addEventListener('change', updateChecklistState));
+  resetBtn?.addEventListener('click', () => {
+    checkboxes.forEach((cb) => (cb.checked = false));
+    updateChecklistState();
+  });
+</script>
+
+<style>
+  .checklist-box { padding: 28px; border-top: 3px solid var(--color-hero-rule); }
+  .checklist-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .checklist-header h2 { margin: 0 0 6px 0; font-size: 20px; }
+  .checklist-sub { margin: 0; font-size: 13.5px; color: var(--color-text-secondary); }
+  .checklist-score { font-size: 15px; font-weight: 700; color: var(--color-accent); white-space: nowrap; padding: 6px 12px; border: 1px solid var(--color-accent); }
+  .checklist-list { list-style: none; margin: 0; padding: 0; }
+  .checklist-list li { border-top: 1px solid var(--color-border); }
+  .checklist-label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; cursor: pointer; font-size: 15px; }
+  .checklist-label input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--color-accent); flex-shrink: 0; }
+  .checklist-footer { border-top: 1px solid var(--color-border-strong); padding-top: 16px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .checklist-advice { margin: 0; font-size: 14px; color: var(--color-text); font-weight: 500; }
+  .reset-btn { background: var(--color-bg); border: 1px solid var(--color-border-strong); padding: 6px 14px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .risk-theme-card { padding: 18px 20px; }
+  .risk-num { font-size: 12px; font-weight: 700; color: var(--color-accent); display: block; margin-bottom: 4px; }
+  .risk-theme-card h3 { font-size: 17px; margin: 0 0 6px 0; }
+  .risk-theme-card p { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+</style>

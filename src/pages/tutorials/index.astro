@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'tutorials');
+articles.sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99));
+---
+
+<TopicLayout
+  title="机场使用教程与多设备客户端选择指南｜机场严选"
+  description="机场使用教程栏目：覆盖 Windows 10/11、macOS、iPhone/iPad、Android 与多设备同时使用的客户端兼容条件、订阅安全与版本注意事项。"
+  eyebrow="PILLAR 03 / TUTORIALS"
+  h1="机场使用教程与设备兼容"
+  lead="不同操作系统与客户端生态对机场订阅格式的要求差异很大。购买前务必依据对应系统版本与服务商订阅政策确认兼容性。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '使用教程' }]}
+  canonical="https://jichangyanxuan.blog/tutorials/"
+>
+  <section class="pillar-intro swiss-surface">
+    <h2>设备兼容与安全原则</h2>
+    <p>
+      我们不宣称所有机场均支持全部设备。使用教程栏目重点梳理 Windows、iOS、Android、macOS 与路由器等终端的客户端获取渠道、订阅格式限制以及并发设备风控边界。
+    </p>
+    <div class="pillar-links">
+      <a href="/topics/devices/">进入设备兼容专题 →</a>
+      <a href="/airports/">查看各品牌第三方订阅政策 →</a>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <div class="swiss-section-header">
+      <h2 class="swiss-section-title">使用教程全部文章（{articles.length} 篇）</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</TopicLayout>
+
+<style>
+  .pillar-intro { padding: 24px; margin-bottom: 12px; }
+  .pillar-intro h2 { font-size: 18px; margin: 0 0 10px 0; }
+  .pillar-intro p { margin: 0 0 16px 0; font-size: 15px; color: var(--color-text-secondary); }
+  .pillar-links { display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 14px; font-weight: 600; }
+</style>

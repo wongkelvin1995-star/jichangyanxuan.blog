@@ -1,0 +1,300 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import brands from '../../data/brands.json';
+import { EXTENDED_TOPICS, type ExtendedTopicData } from '../../data/topics-extended';
+import { ALL_24_TOPICS } from '../../data/topics-registry';
+
+export function getStaticPaths() {
+  return EXTENDED_TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic }
+  }));
+}
+
+interface Props {
+  topic: ExtendedTopicData;
+}
+
+const { topic } = Astro.props;
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const relatedArticles = allArticles.filter((a) => topic.articleSlugs.includes(a.slug));
+const matchedBrands = brands.filter((b) => topic.brandSlugs.includes(b.slug));
+const currentSummary = ALL_24_TOPICS.find((t) => t.slug === topic.slug);
+const siblingTopics = ALL_24_TOPICS.filter(
+  (t) => t.group === currentSummary?.group && t.slug !== topic.slug
+).slice(0, 3);
+---
+
+<TopicLayout
+  title={topic.title}
+  description={topic.description}
+  eyebrow={topic.eyebrow}
+  h1={topic.h1}
+  lead={topic.lead}
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '文章分类与专题中心', href: '/categories/' },
+    { label: currentSummary?.title || topic.h1 }
+  ]}
+  canonical={`https://jichangyanxuan.blog/topics/${topic.slug}/`}
+>
+  <div class="topic-meta-bar">
+    <span>专题分类：<strong>{currentSummary?.groupLabel || '研究专题'}</strong></span>
+    <span>·</span>
+    <span>最近更新：<time datetime={topic.updatedDate}>{topic.updatedDate}</time></span>
+    <span>·</span>
+    <a href="/categories/">← 返回文章分类与专题中心</a>
+  </div>
+
+  <div class="topic-modules">
+    {topic.modules.map((mod) => (
+      <section class="topic-module-card swiss-surface swiss-rule-top">
+        <h2>{mod.heading}</h2>
+        {mod.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </section>
+    ))}
+  </div>
+
+  <div class="swiss-grid-2" style="margin-top: 28px;">
+    <section class="swiss-surface info-panel">
+      <h2>研究方法与筛选标准</h2>
+      <ul>
+        {topic.methodology.map((m) => (
+          <li>{m}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="swiss-surface info-panel">
+      <h2>技术知识与使用限制</h2>
+      <ul>
+        {topic.limits.map((l) => (
+          <li>{l}</li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  {matchedBrands.length > 0 && (
+    <section class="swiss-section">
+      <div class="swiss-section-header">
+        <h2 class="swiss-section-title">关联品牌档案参考（公开历史资料）</h2>
+        <a href="/airports/" class="swiss-section-more">全部 18 家品牌 →</a>
+      </div>
+      <div class="swiss-grid-2">
+        {matchedBrands.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="brand-ref-card swiss-surface">
+            <div class="br-top">
+              <strong>{b.name}（{b.enName}）</strong>
+              <span class="br-price">{b.entryPrice} · {b.entryQuota}</span>
+            </div>
+            <p>{b.coreFeatures}</p>
+            <span class="br-link">查看28维完整档案 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {relatedArticles.length > 0 && (
+    <section class="swiss-section">
+      <div class="swiss-section-header">
+        <h2 class="swiss-section-title">相关研究文章（{relatedArticles.length} 篇）</h2>
+        <a href="/articles/" class="swiss-section-more">全部文章 →</a>
+      </div>
+      <ArticleGrid articles={relatedArticles} />
+    </section>
+  )}
+
+  <section class="swiss-surface faq-panel">
+    <h2>专题常见问题（FAQ）</h2>
+    <div class="faq-list">
+      {topic.faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  {siblingTopics.length > 0 && (
+    <section class="swiss-section">
+      <h2 class="swiss-section-title" style="margin-bottom: 16px;">同类别相关专题</h2>
+      <div class="swiss-grid-3">
+        {siblingTopics.map((st) => (
+          <a href={st.href} class="sibling-card swiss-surface">
+            <span class="sib-num">{st.num}</span>
+            <strong>{st.title} →</strong>
+            <p>{st.desc}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <footer class="topic-sources-footer swiss-surface">
+    <div>
+      <strong>资料来源：</strong>{topic.sources.join('；')}
+    </div>
+    <div class="footer-back-row">
+      <span>核验与更新日期：{topic.updatedDate}</span>
+      <a href="/categories/">返回文章分类与24大专题中心 →</a>
+    </div>
+  </footer>
+</TopicLayout>
+
+<style>
+  .topic-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    margin: -12px 0 24px 0;
+  }
+  .topic-modules {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .topic-module-card {
+    padding: 24px 28px;
+  }
+  .topic-module-card h2 {
+    font-size: 20px;
+    margin: 0 0 12px 0;
+  }
+  .topic-module-card p {
+    margin: 0 0 12px 0;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--color-text);
+  }
+  .topic-module-card p:last-child {
+    margin-bottom: 0;
+  }
+  .info-panel {
+    padding: 24px;
+  }
+  .info-panel h2 {
+    font-size: 18px;
+    margin: 0 0 12px 0;
+  }
+  .info-panel ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--color-text-secondary);
+  }
+  .info-panel li {
+    margin-bottom: 8px;
+  }
+  .brand-ref-card {
+    display: block;
+    padding: 20px;
+    text-decoration: none;
+    color: var(--color-text);
+    border-top: 2px solid var(--color-border-strong);
+  }
+  .brand-ref-card:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+  .br-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .br-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .brand-ref-card p {
+    margin: 0 0 10px 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+  .br-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .faq-panel {
+    padding: 24px 28px;
+    margin-top: 12px;
+  }
+  .faq-panel h2 {
+    font-size: 20px;
+    margin: 0 0 14px 0;
+  }
+  .faq-item {
+    border-top: 1px solid var(--color-border);
+    padding: 10px 0;
+  }
+  .faq-item summary {
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .faq-item p {
+    margin: 8px 0 4px 0;
+    font-size: 14.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+  .sibling-card {
+    display: block;
+    padding: 20px;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .sibling-card:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+  .sib-num {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+  .sibling-card strong {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .sibling-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+  .topic-sources-footer {
+    padding: 18px 24px;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .footer-back-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-back-row a {
+    font-weight: 700;
+  }
+</style>

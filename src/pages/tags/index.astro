@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const tagMap = new Map<string, number>();
+for (const a of articles) {
+  for (const t of a.data.tags) {
+    tagMap.set(t, (tagMap.get(t) || 0) + 1);
+  }
+}
+const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout
+  title="主题标签索引｜机场严选"
+  description="按主题标签浏览机场严选全部研究文章。"
+  noindex={true}
+>
+  <div class="swiss-container">
+    <Breadcrumbs items={[{ label: '首页', href: '/' }, { label: '标签索引' }]} />
+    <header class="swiss-hero-rule" style="padding: 28px 0 20px; border-bottom: 1px solid var(--color-border); margin-bottom: 28px;">
+      <p class="hero-eyebrow">TAGS / INDEX</p>
+      <h1 class="page-title">主题标签索引</h1>
+    </header>
+    <div class="tag-cloud">
+      {tags.map(([tag, count]) => (
+        <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-pill">
+          <span>#{tag}</span>
+          <span class="tag-count">({count})</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 12px; }
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: 14px;
+  }
+  .tag-pill:hover { border-color: var(--color-accent); color: var(--color-accent); text-decoration: none; }
+  .tag-count { color: var(--color-text-secondary); font-size: 12.5px; }
+</style>

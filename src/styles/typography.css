@@ -1,0 +1,138 @@
+h1, h2, h3, h4 {
+  color: var(--color-text);
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+.hero-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin: 0 0 14px 0;
+}
+
+.hero-title {
+  font-size: clamp(32px, 4.2vw, 49px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px 0;
+}
+
+.page-title {
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px 0;
+}
+
+/* Article Prose */
+.prose {
+  max-width: var(--prose-max);
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--color-text);
+}
+
+.prose h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 44px 0 16px 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.prose h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 28px 0 12px 0;
+}
+
+.prose p {
+  margin: 0 0 20px 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 20px 0;
+  padding-left: 24px;
+}
+
+.prose li {
+  margin-bottom: 8px;
+}
+
+.prose blockquote {
+  margin: 24px 0;
+  padding: 16px 20px;
+  background-color: var(--color-surface);
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background-color: #EAECEF;
+  padding: 2px 6px;
+  border-radius: var(--radius);
+}
+
+.prose pre {
+  background-color: #1F2429;
+  color: #F4F6F8;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  margin: 24px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.prose .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 24px 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.prose th,
+.prose td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 700;
+  background-color: #F1F2F4;
+  border-bottom: 2px solid var(--color-border-strong);
+  white-space: nowrap;
+}
+
+.prose tr:last-child td {
+  border-bottom: none;
+}

@@ -1,0 +1,30 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout
+  title="隐私政策｜机场严选"
+  description="机场严选（jichangyanxuan.blog）网站隐私政策与本地数据处理说明。"
+  eyebrow="PRIVACY POLICY"
+  h1="隐私政策"
+  lead="机场严选尊重访问者的隐私边界，网站以纯静态 HTML 为主，不主动收集您的个人身份信息。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '隐私政策' }]}
+  canonical="https://jichangyanxuan.blog/privacy/"
+>
+  <div class="prose">
+    <h2>一、信息收集说明</h2>
+    <p>
+      本站为静态生成的内容研究博客，不提供用户注册、登录或在线支付功能。站内搜索功能与“购买前检查清单”均在您的本地浏览器内存中运行，不会将您的搜索词或勾选状态上传至后台数据库。
+    </p>
+
+    <h2>二、外部链接跳转</h2>
+    <p>
+      当您点击本站提供的外部品牌官网或推广链接离开 <code>jichangyanxuan.blog</code> 后，目标网站的隐私政策与 Cookie 规则将独立适用，本站无法控制第三方服务商的数据处理行为。建议您在注册第三方服务时使用独立邮箱，并妥善保护订阅凭证。
+    </p>
+
+    <h2>三、服务器基础访问日志</h2>
+    <p>
+      静态托管平台或 CDN 节点可能会基于安全防护与故障排查需要，保留标准的 HTTP 访问日志（如请求路径、状态码与基础网络路由信息）。若您通过电子邮件向本站提交纠错线索，您的邮箱地址仅用于回复该次反馈。
+    </p>
+  </div>
+</TopicLayout>

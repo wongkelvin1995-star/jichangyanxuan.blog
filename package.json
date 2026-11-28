@@ -1,0 +1,23 @@
+{
+  "name": "jichangyanxuan.blog",
+  "version": "1.0.0",
+  "description": "2026 机场严选 (Select Network) — Swiss Grid SEO Blog",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "node scripts/generate-search-index.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "import:brands": "node scripts/import-airport-md.mjs",
+    "validate:all": "node scripts/validate-content.mjs && node scripts/validate-keyword-map.mjs && node scripts/validate-seo.mjs && node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.1.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "typescript": "^5.7.2"
+  }
+}

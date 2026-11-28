@@ -1,0 +1,52 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs, { type Crumb } from '../components/Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  h1: string;
+  lead: string;
+  breadcrumbs: Crumb[];
+  canonical?: string;
+}
+
+const { title, description, eyebrow, h1, lead, breadcrumbs, canonical } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <div class="swiss-container">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="topic-header swiss-hero-rule">
+      <p class="hero-eyebrow">{eyebrow}</p>
+      <h1 class="page-title">{h1}</h1>
+      <p class="topic-lead">{lead}</p>
+    </header>
+
+    <div class="topic-body">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .topic-header {
+    padding: 32px 0 28px;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 32px;
+  }
+
+  .topic-lead {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+    max-width: 740px;
+    margin: 0;
+    line-height: 1.75;
+  }
+
+  .topic-body {
+    padding-bottom: 24px;
+  }
+</style>

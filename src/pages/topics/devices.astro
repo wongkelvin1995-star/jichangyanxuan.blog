@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const targetSlugs = ['windows-selection', 'windows-guide', 'mac-selection', 'macos-guide', 'ios-selection', 'android-selection', 'android-guide', 'linux-guide', 'router-selection', 'multi-device', 'clash-selection', 'subscription-security'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="Windows、macOS、iOS与多设备机场选择指南｜机场严选"
+  description="设备兼容专题：分析 Windows 10/11、iPhone/iPad、macOS、Android 与多设备并发使用场景下的客户端兼容条件、订阅格式与风控限制。"
+  eyebrow="TOPIC 05 / DEVICES"
+  h1="多设备与操作系统兼容研究"
+  lead="并非所有机场都支持全平台通用第三方客户端。不同操作系统对订阅格式、客户端签名、系统权限与同时在线设备数都有各自的技术边界。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '设备兼容专题' }]}
+  canonical="https://jichangyanxuan.blog/topics/devices/"
+>
+  <section class="swiss-section" style="padding-top: 0;">
+    <h2 class="swiss-section-title" style="margin-bottom: 20px;">设备兼容研究文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '依据操作系统（Windows、macOS、iOS、Android、Linux、OpenWrt）分别核查客户端获取渠道与内核要求。',
+      '区分“官方专用客户端”与“通用第三方订阅（Clash/Mihomo/Shadowrocket）”，核对低价档是否限制订阅链接。',
+      '明确区隔“安装设备数”“同时在线设备数”与“同时在线公网 IP 数”三种风控口径。'
+    ]}
+    brandSlugs={['lingdongyun', 'flycat', 'dalaoyun', 'flyv', 'wavenet', 'globalcloud']}
+    faqs={[
+      { q: '为什么有些机场在 iPhone 上无法导入 Clash 订阅？', a: '部分品牌仅提供自研专用客户端而不开放通用订阅链接，或仅在达到特定金额的高阶套餐才附送第三方订阅权限，购买前需向客服确认。' },
+      { q: '可以用同一个订阅在家里软路由和手机上同时用吗？', a: '需核对服务商的并发 IP 限制及是否允许路由器使用。家里宽带下多台设备共用 1 个公网 IP，但外出用 5G 流量时会产生第 2 个出口 IP。' },
+      { q: '从网上搜到的“绿色破解版客户端”能用吗？', a: '绝对不要使用来源不明的修改版客户端，可能存在窃取订阅凭证、劫持流量或植入恶意软件的风险，应从开源项目官方仓库或服务商核验通道获取。' }
+    ]}
+    relatedTopics={[
+      { title: '购买风险研究', href: '/topics/purchase-risk/', desc: '保护订阅链接与购买前兼容检查' },
+      { title: '高速机场研究', href: '/topics/performance/', desc: '终端性能与加密转发速率关系' },
+      { title: '品牌信誉研究', href: '/topics/reputation/', desc: '核查品牌客户端维护与更新能力' }
+    ]}
+  />
+</TopicLayout>

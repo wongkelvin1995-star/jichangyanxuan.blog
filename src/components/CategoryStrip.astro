@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import categories from '../data/categories.json';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const countsBySlug = Object.fromEntries(
+  categories.map((c) => [c.slug, allArticles.filter((a) => a.data.category === c.slug).length])
+);
+---
+
+<section class="category-strip-section" aria-label="四大核心栏目">
+  <div class="swiss-container">
+    <div class="category-strip swiss-grid-4">
+      {categories.map((cat, idx) => (
+        <a href={cat.url} class="category-strip-item">
+          <div class="cat-top">
+            <span class="cat-num">0{idx + 1} · {countsBySlug[cat.slug] || 0} 篇</span>
+            <span class="cat-arrow">→</span>
+          </div>
+          <h2 class="cat-title">{cat.name}</h2>
+          <p class="cat-desc">{cat.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .category-strip-section {
+    margin-bottom: 24px;
+  }
+
+  .category-strip {
+    border-top: 1px solid var(--color-border-strong);
+    border-bottom: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+  }
+
+  .category-strip-item {
+    display: block;
+    padding: 20px 20px;
+    text-decoration: none;
+    color: var(--color-text);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .category-strip-item:last-child {
+    border-right: none;
+  }
+
+  .category-strip-item:hover {
+    background-color: #FAFAFA;
+    text-decoration: none;
+  }
+
+  .category-strip-item:hover .cat-title,
+  .category-strip-item:hover .cat-arrow {
+    color: var(--color-accent);
+  }
+
+  .cat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .cat-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+  }
+
+  .cat-arrow {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    font-weight: 700;
+    transition: transform var(--transition-fast);
+  }
+
+  .category-strip-item:hover .cat-arrow {
+    transform: translateX(3px);
+  }
+
+  .cat-title {
+    margin: 0 0 6px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-text);
+    transition: color var(--transition-fast);
+  }
+
+  .cat-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 1023px) {
+    .category-strip-item:nth-child(2n) {
+      border-right: none;
+    }
+
+    .category-strip-item:nth-child(-n + 2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .category-strip-item {
+      padding: 14px 14px;
+    }
+
+    .cat-title {
+      font-size: 15px;
+    }
+
+    .cat-desc {
+      font-size: 12px;
+    }
+  }
+</style>

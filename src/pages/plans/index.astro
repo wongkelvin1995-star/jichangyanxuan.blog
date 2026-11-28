@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'plans');
+articles.sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99));
+---
+
+<TopicLayout
+  title="机场套餐分析：价格、流量及长期购买成本｜机场严选"
+  description="机场套餐分析栏目：对比月付、季付、年付及一次性流量包的真实每 GB 成本，解析流量重置周期、套餐升级、退款政策与长期预付风险。"
+  eyebrow="PILLAR 04 / PLANS"
+  h1="机场套餐与成本分析"
+  lead="看懂套餐价格不能只算“折合每月多少钱”，还必须结合整期实付金额、流量重置口径、节点倍率与退款限制综合评估长期成本。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '套餐分析' }]}
+  canonical="https://jichangyanxuan.blog/plans/"
+>
+  <section class="pillar-intro swiss-surface">
+    <h2>套餐核算的核心原则</h2>
+    <p>
+      本站所有品牌套餐数据均严格来自公开历史资料档案，区分“实际整期支付金额”与“折算月均金额”，不为不限量套餐生成虚假的每 GB 固定成本。
+    </p>
+    <div class="pillar-links">
+      <a href="/airports/">查阅 18 家品牌真实历史价目 →</a>
+      <a href="/topics/purchase-risk/">查看预付风险检查清单 →</a>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <div class="swiss-section-header">
+      <h2 class="swiss-section-title">套餐分析全部文章（{articles.length} 篇）</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</TopicLayout>
+
+<style>
+  .pillar-intro { padding: 24px; margin-bottom: 12px; }
+  .pillar-intro h2 { font-size: 18px; margin: 0 0 10px 0; }
+  .pillar-intro p { margin: 0 0 16px 0; font-size: 15px; color: var(--color-text-secondary); }
+  .pillar-links { display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 14px; font-weight: 600; }
+</style>

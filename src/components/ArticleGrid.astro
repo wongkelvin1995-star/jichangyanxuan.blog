@@ -1,0 +1,45 @@
+---
+import ArticleCard from './ArticleCard.astro';
+
+export interface ArticleItem {
+  slug: string;
+  body?: string;
+  data: {
+    title: string;
+    description: string;
+    category: string;
+    categoryName: string;
+    publishDate: string;
+    updatedDate?: string;
+    tags?: string[];
+  };
+}
+
+interface Props {
+  articles: ArticleItem[];
+}
+
+const { articles } = Astro.props;
+
+function calcReadingMinutes(body?: string) {
+  if (!body) return 3;
+  const len = body.replace(/\s+/g, '').length;
+  return Math.max(2, Math.ceil(len / 450));
+}
+---
+
+<div class="swiss-grid-3">
+  {articles.map((article) => (
+    <ArticleCard
+      title={article.data.title}
+      description={article.data.description}
+      slug={article.slug}
+      categoryName={article.data.categoryName}
+      categoryUrl={`/${article.data.category}/`}
+      publishDate={article.data.publishDate}
+      updatedDate={article.data.updatedDate}
+      tags={article.data.tags}
+      readingMinutes={calcReadingMinutes(article.body)}
+    />
+  ))}
+</div>

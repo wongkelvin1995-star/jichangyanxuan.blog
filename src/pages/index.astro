@@ -1,0 +1,231 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SwissHero from '../components/SwissHero.astro';
+import CategoryStrip from '../components/CategoryStrip.astro';
+import ArticleGrid from '../components/ArticleGrid.astro';
+import SelectionStandards from '../components/SelectionStandards.astro';
+import BrandIndex from '../components/BrandIndex.astro';
+import BrandIntroSection from '../components/BrandIntroSection.astro';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const sortedArticles = allArticles.sort((a, b) => {
+  const ao = a.data.featuredOrder ?? 999;
+  const bo = b.data.featuredOrder ?? 999;
+  if (ao !== bo) return ao - bo;
+  return b.data.publishDate.localeCompare(a.data.publishDate);
+});
+
+const latestArticles = sortedArticles.slice(0, 9);
+
+const countBySlugs = (slugs: string[]) => allArticles.filter((a) => slugs.includes(a.slug)).length;
+
+const coreTopics = [
+  {
+    num: '01',
+    title: '品牌信誉研究',
+    desc: '研究机场运营历史、信息透明度、用户评价、服务政策及品牌长期运营风险，帮助读者识别失真口碑与可核查的信誉信号。',
+    directions: ['靠谱机场怎么选', '机场口碑与运营历史', '机场品牌信誉核查'],
+    count: countBySlugs(['reliable-airports', 'reputation-evaluation', 'established-airports', 'provider-history', 'provider-compliance', 'brand-comparison', 'mainstream-airports', 'global-airports']),
+    href: '/topics/reputation/'
+  },
+  {
+    num: '02',
+    title: '高速机场研究',
+    desc: '研究机场带宽、连接延迟、晚高峰网络表现、下载速度及可复现测速方法，拆解千兆宣传与真实体验之间的差距。',
+    directions: ['高速机场选择标准', '可复现测速方法', '低延迟与稳定评估'],
+    count: countBySlugs(['speed-value', 'bandwidth-comparison', 'speed-testing', 'latency-testing', 'stable-airports', 'packet-loss', 'network-jitter']),
+    href: '/topics/performance/'
+  },
+  {
+    num: '03',
+    title: '专业线路研究',
+    desc: '研究 IEPL、IPLC、BGP、CN2、中转线路及直连线路之间的技术差异与使用成本，教您核查专线宣传的真实依据。',
+    directions: ['机场线路架构区别', 'IEPL/IPLC 专线核查', '网络性能与成本评估'],
+    count: countBySlugs(['iepl', 'iplc', 'iepl-vs-iplc', 'network-comparison', 'bgp', 'cn2', 'relay-network', 'direct-network']),
+    href: '/topics/network/'
+  },
+  {
+    num: '04',
+    title: 'VPN严选',
+    desc: '研究传统商业 VPN 与机场代理订阅服务之间的技术区别、使用成本、隐私审计边界及各自适用的真实使用场景。',
+    directions: ['VPN与机场技术区别', '隐私政策与审计核查', 'VPN长期订阅成本'],
+    count: countBySlugs(['vpn-vs-airport', 'vpn-selection', 'vpn-price-comparison', 'vpn-stability', 'vpn-performance', 'provider-compliance']),
+    href: '/topics/vpn/'
+  },
+  {
+    num: '05',
+    title: '设备兼容研究',
+    desc: '研究 Windows、macOS、iOS、Android、Linux 及 OpenWrt 路由器的客户端兼容性、订阅格式要求与多设备并发限制。',
+    directions: ['电脑与手机客户端', '多设备并发限制', 'OpenWrt 路由器兼容'],
+    count: countBySlugs(['windows-selection', 'windows-guide', 'mac-selection', 'macos-guide', 'ios-selection', 'android-selection', 'android-guide', 'linux-guide', 'router-selection', 'multi-device', 'clash-selection', 'subscription-security']),
+    href: '/topics/devices/'
+  },
+  {
+    num: '06',
+    title: '购买风险研究',
+    desc: '研究机场年付风险、优惠活动、退款政策、套餐升级限制及购买前注意事项，提供可交互的 10 项购买前检查清单。',
+    directions: ['年付机场预付风险', '退款与续费条款', '10项购买前检查清单'],
+    count: countBySlugs(['provider-exit-risk', 'long-term-selection', 'provider-reliability', 'service-transparency', 'renewal-refund-risk', 'monthly-vs-annual-cost', 'privacy-policy-checklist', 'purchase-records']),
+    href: '/topics/purchase-risk/'
+  }
+];
+---
+
+<BaseLayout
+  title="2026机场严选 - 靠谱机场推荐、品牌信誉与优质机场选购指南"
+  description="机场严选专注2026优质机场推荐、品牌信誉、长期运营可靠性、网络性能、IEPL/IPLC专线、VPN服务及多设备兼容性研究，从真实套餐资料、服务政策及购买风险等维度提供专业的机场选购指南。"
+  canonical="https://jichangyanxuan.blog/"
+>
+  <SwissHero />
+  <CategoryStrip />
+
+  <section id="latest" class="swiss-section" aria-labelledby="latest-heading">
+    <div class="swiss-container">
+      <div class="swiss-section-header">
+        <h2 id="latest-heading" class="swiss-section-title">最新文章</h2>
+        <a href="/articles/" class="swiss-section-more">全部文章 ({allArticles.length}) →</a>
+      </div>
+      <ArticleGrid articles={latestArticles} />
+    </div>
+  </section>
+
+  <SelectionStandards />
+  <BrandIndex limit={9} />
+
+  <section class="swiss-section" aria-labelledby="topics-heading">
+    <div class="swiss-container">
+      <div class="swiss-section-header">
+        <h2 id="topics-heading" class="swiss-section-title">六大机场严选研究专题</h2>
+        <a href="/recommend/" class="swiss-section-more">综合品牌对比 →</a>
+      </div>
+      <p class="topics-subtitle">
+        从品牌信誉、网络性能、专业线路、设备兼容及购买风险等不同角度，帮助用户建立系统化的机场选购知识体系。
+      </p>
+      <div class="topics-grid swiss-grid-3">
+        {coreTopics.map((topic) => (
+          <article class="topic-rich-card swiss-rule-top">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-idx">{topic.num}</span>
+                <span class="topic-count">相关文章 {topic.count} 篇</span>
+              </div>
+              <h3 class="topic-name">
+                <a href={topic.href}>{topic.title}</a>
+              </h3>
+              <p class="topic-desc">{topic.desc}</p>
+              <ul class="topic-directions">
+                {topic.directions.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="topic-card-footer">
+              <a href={topic.href} class="topic-enter-link">进入专题 <span class="arrow">→</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <BrandIntroSection />
+</BaseLayout>
+
+<style>
+  .topics-subtitle {
+    margin: -8px 0 24px 0;
+    font-size: 14.5px;
+    color: var(--color-text-secondary);
+    max-width: 780px;
+  }
+
+  .topic-rich-card {
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color var(--transition-fast);
+  }
+
+  .topic-rich-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .topic-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .topic-idx {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .topic-count {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    background: var(--color-bg);
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+  }
+
+  .topic-name {
+    margin: 0 0 10px 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .topic-name a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .topic-name a:hover {
+    color: var(--color-accent);
+  }
+
+  .topic-desc {
+    margin: 0 0 14px 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+
+  .topic-directions {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+
+  .topic-card-footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+  }
+
+  .topic-enter-link {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .topic-enter-link .arrow {
+    display: inline-block;
+    transition: transform var(--transition-fast);
+  }
+
+  .topic-rich-card:hover .topic-enter-link .arrow {
+    transform: translateX(3px);
+  }
+</style>

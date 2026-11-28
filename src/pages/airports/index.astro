@@ -1,0 +1,124 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import brands from '../../data/brands.json';
+---
+
+<TopicLayout
+  title="2026机场品牌资料库与服务商研究｜机场严选"
+  description="机场严选品牌资料库：完整收录18家机场服务商的公开历史档案、套餐价目、付款周期、推广入口与已知风险限制。"
+  eyebrow="DATABASE / 18 BRANDS"
+  h1="2026 机场品牌资料库"
+  lead="收录来自公开历史档案的 18 家机场服务商资料。展示序号为连续展示顺序，不代表性能测试排名；每个品牌均按 28 维度框架独立呈现已知事实与资料缺失项。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '品牌资料库' }]}
+  canonical="https://jichangyanxuan.blog/airports/"
+>
+  <div class="swiss-grid-3">
+    {brands.map((b, idx) => (
+      <article class="brand-card swiss-rule-top">
+        <div>
+          <div class="brand-card-meta">
+            <span class="brand-rank">序号 {String(idx + 1).padStart(2, '0')}</span>
+            <span>·</span>
+            <span>历史记录 {b.planCount} 条</span>
+          </div>
+          <h2 class="brand-card-title">
+            <a href={`/airports/${b.slug}/`}>{b.name}</a>
+          </h2>
+          <p class="brand-card-en">{b.enName}</p>
+          <p class="brand-card-summary">{b.cardSummary}</p>
+          <div class="brand-card-specs">
+            <div><strong>入门参考：</strong><span class="spec-price">{b.entryPrice}</span>（{b.entryQuota} · {b.entryCycle}）</div>
+            <div><strong>核心特点：</strong>{b.coreFeatures}</div>
+            <div><strong>适合人群：</strong>{b.suitableFor}</div>
+          </div>
+        </div>
+
+        <div class="brand-card-footer">
+          <a href={`/airports/${b.slug}/`} class="brand-card-link">查看完整品牌档案 →</a>
+          <a href={`/airports/${b.slug}/#plans`} class="brand-plan-link">套餐价格</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</TopicLayout>
+
+<style>
+  .brand-card {
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color var(--transition-fast);
+  }
+  .brand-card:hover {
+    border-color: var(--color-accent);
+  }
+  .brand-card-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+  .brand-rank {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .brand-card-title {
+    margin: 0 0 2px 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .brand-card-title a {
+    color: var(--color-text);
+  }
+  .brand-card-title a:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .brand-card-en {
+    margin: 0 0 10px 0;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+  .brand-card-summary {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+  .brand-card-specs {
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .spec-price {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .brand-card-footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  .brand-card-link {
+    font-weight: 700;
+  }
+  .brand-plan-link {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+</style>

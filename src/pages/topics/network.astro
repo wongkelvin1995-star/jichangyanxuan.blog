@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const targetSlugs = ['iepl', 'iplc', 'iepl-vs-iplc', 'network-comparison', 'bgp', 'cn2', 'relay-network', 'direct-network'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="IEPL、IPLC专线机场与精品线路选购指南｜机场严选"
+  description="专业线路专题：从机场严选的核查视角解析 IEPL、IPLC 专线与中转/直连架构的差异，教您如何核查线路宣传真实性与购买前确认事项。"
+  eyebrow="TOPIC 03 / NETWORK ROUTES"
+  h1="IEPL / IPLC 与专业线路选购指南"
+  lead="专线名词经常被当作高价溢价的包装词。本专题重点回答：如何理解线路宣传、如何核查线路说明、不同线路适合什么需求以及购买前应确认哪些限制。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '专业线路专题' }]}
+  canonical="https://jichangyanxuan.blog/topics/network/"
+>
+  <section class="swiss-section" style="padding-top: 0;">
+    <h2 class="swiss-section-title" style="margin-bottom: 20px;">专业线路研究文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '区分“服务商公开声明的线路名称”与“可核验的物理电路或 SLA 合同保障”。',
+      '重点核查专线节点是否覆盖入门低价档、是否设置了 2x–3x 流量倍率以及国内入口是否具备冗余。',
+      '从成本与实际场景匹配度出发，帮助预算有限用户避免为过剩专线概念支付溢价。'
+    ]}
+    brandSlugs={['lingdongyun', 'twilight', 'flashleap', 'kuajieyun', 'sogo', 'v2cloud']}
+    faqs={[
+      { q: 'IEPL 和 IPLC 在个人使用体感上差别大吗？', a: '两者都属于高成本跨境专线架构，均能避开部分常规公网出口拥塞。对个人用户而言，实际体感差异远小于服务商购买的总带宽余量与是否超售。' },
+      { q: '中转机场和专线机场怎么选？', a: '日常办公、1080p 视频和查阅资料，优质多线 BGP 中转通常已够用且性价比更高；对晚高峰低抖动要求极高且预算充足时，再考虑专线档位。' },
+      { q: '为什么部分低价套餐看不到专线节点？', a: '由于专线电路成本高，部分品牌仅在较高价位套餐中开放专线节点或对专线设置高倍率计费，下单前需确认套餐包含范围。' }
+    ]}
+    relatedTopics={[
+      { title: '高速机场研究', href: '/topics/performance/', desc: '带宽宣传辨析与可复现测速规范' },
+      { title: '购买风险研究', href: '/topics/purchase-risk/', desc: '警惕低价伪专线与高倍率流量陷阱' },
+      { title: 'VPN严选', href: '/topics/vpn/', desc: '商业 VPN 与机场代理架构对比' }
+    ]}
+  />
+</TopicLayout>

@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'knowledge');
+articles.sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99));
+---
+
+<TopicLayout
+  title="机场网络知识：线路架构、速度、延迟与稳定性｜机场严选"
+  description="机场网络知识栏目：系统讲解 IEPL、IPLC、BGP 中转与直连架构差异，拆解带宽宣传、延迟测试、丢包率与稳定性评估的可复现方法。"
+  eyebrow="PILLAR 02 / KNOWLEDGE"
+  h1="机场网络知识"
+  lead="理解网络线路与性能指标的真实含义，才能看懂宣传页背后的技术边界，不被“千兆端口”“全线专线”等营销术语误导。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '网络知识' }]}
+  canonical="https://jichangyanxuan.blog/knowledge/"
+>
+  <section class="pillar-intro swiss-surface">
+    <h2>核心知识图谱</h2>
+    <p>
+      本栏目不将理论线路优势描述为某个品牌的已实现性能，而是专注于技术原理辨析、线路宣传核查以及普通用户可亲自复现的测速与延迟验证方法。
+    </p>
+    <div class="pillar-links">
+      <a href="/topics/network/">IEPL / IPLC 专线专题 →</a>
+      <a href="/topics/performance/">高速与网络性能专题 →</a>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <div class="swiss-section-header">
+      <h2 class="swiss-section-title">网络知识全部文章（{articles.length} 篇）</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</TopicLayout>
+
+<style>
+  .pillar-intro { padding: 24px; margin-bottom: 12px; }
+  .pillar-intro h2 { font-size: 18px; margin: 0 0 10px 0; }
+  .pillar-intro p { margin: 0 0 16px 0; font-size: 15px; color: var(--color-text-secondary); }
+  .pillar-links { display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 14px; font-weight: 600; }
+</style>

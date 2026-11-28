@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+articles.sort((a, b) => b.data.publishDate.localeCompare(a.data.publishDate));
+
+const groups = new Map<string, typeof articles>();
+for (const a of articles) {
+  const ym = a.data.publishDate.slice(0, 7);
+  if (!groups.has(ym)) groups.set(ym, []);
+  groups.get(ym)!.push(a);
+}
+---
+
+<TopicLayout
+  title="文章归档｜机场严选"
+  description="按发布年月浏览机场严选全部已发布原创文章，真实记录发布日期与修订时间。"
+  eyebrow="ARCHIVES"
+  h1="文章归档"
+  lead={`共收录 ${articles.length} 篇已发布原创文章，所有发布日期均为真实上线记录。`}
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '文章归档' }]}
+  canonical="https://jichangyanxuan.blog/archives/"
+>
+  {Array.from(groups.entries()).map(([ym, list]) => (
+    <section class="archive-group">
+      <h2 class="archive-month">{ym}（{list.length} 篇）</h2>
+      <ul class="archive-list">
+        {list.map((a) => (
+          <li>
+            <time datetime={a.data.publishDate}>{a.data.publishDate}</time>
+            <span class="archive-cat">[{a.data.categoryName}]</span>
+            <a href={`/articles/${a.slug}/`}>{a.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</TopicLayout>
+
+<style>
+  .archive-group { margin-bottom: 32px; }
+  .archive-month { font-size: 20px; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid var(--color-border-strong); }
+  .archive-list { list-style: none; margin: 0; padding: 0; }
+  .archive-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 15px;
+  }
+  .archive-list time { font-family: var(--font-mono); font-size: 13px; color: var(--color-text-secondary); }
+  .archive-cat { font-size: 13px; color: var(--color-accent); font-weight: 600; }
+  .archive-list a { color: var(--color-text); font-weight: 600; }
+  .archive-list a:hover { color: var(--color-accent); }
+</style>

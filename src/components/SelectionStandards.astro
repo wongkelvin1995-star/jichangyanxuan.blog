@@ -1,0 +1,95 @@
+---
+const standards = [
+  {
+    num: '01',
+    title: '品牌信誉',
+    desc: '核查运营历史、公开资料一致性、信息透明度与可追溯口碑，不以营销口号代替信誉证明。'
+  },
+  {
+    num: '02',
+    title: '长期运营',
+    desc: '评估服务持续性、价格结构合理性与长期预付风险，优先建议短周期验证后再决定长期订阅。'
+  },
+  {
+    num: '03',
+    title: '网络质量',
+    desc: '区分带宽宣传、专线名称与实际延迟、抖动、丢包及晚高峰可用性，拒绝无实测依据的速度承诺。'
+  },
+  {
+    num: '04',
+    title: '套餐价值',
+    desc: '按整期实付金额、流量重置口径、设备限制与退款条款计算真实使用成本，而非只看标称单价。'
+  }
+];
+---
+
+<section class="swiss-section standards-section" aria-labelledby="standards-heading">
+  <div class="swiss-container">
+    <div class="swiss-section-header">
+      <h2 id="standards-heading" class="swiss-section-title">严选标准</h2>
+      <a href="/methodology/" class="swiss-section-more">完整八维评价体系 →</a>
+    </div>
+
+    <div class="standards-grid swiss-grid-4">
+      {standards.map((item) => (
+        <div class="standard-item">
+          <div class="standard-num">{item.num}.</div>
+          <h3 class="standard-title">{item.title}</h3>
+          <p class="standard-desc">{item.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .standards-grid {
+    background-color: var(--color-surface);
+    border-top: 2px solid var(--color-border-strong);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .standard-item {
+    padding: 22px 20px;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .standard-item:last-child {
+    border-right: none;
+  }
+
+  .standard-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 8px;
+  }
+
+  .standard-title {
+    margin: 0 0 8px 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .standard-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+
+  @media (max-width: 1023px) {
+    .standard-item:nth-child(2n) {
+      border-right: none;
+    }
+    .standard-item:nth-child(-n + 2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .standard-item {
+      padding: 16px 14px;
+    }
+  }
+</style>

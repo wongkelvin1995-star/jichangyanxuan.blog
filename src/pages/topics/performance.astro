@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import TopicExtras from '../../components/TopicExtras.astro';
+
+const targetSlugs = ['speed-value', 'bandwidth-comparison', 'speed-testing', 'latency-testing', 'stable-airports', 'packet-loss', 'network-jitter'];
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const articles = all.filter((a) => targetSlugs.includes(a.slug));
+---
+
+<TopicLayout
+  title="高速机场选购指南与网络性能评估｜机场严选"
+  description="高速机场与网络性能专题：拆解千兆带宽宣传与实际速度差异，提供可复现的下载/上传测速与低延迟测试方法，拒绝虚假速度排名。"
+  eyebrow="TOPIC 02 / PERFORMANCE"
+  h1="高速机场与网络性能评估专题"
+  lead="没有统一环境和连续多日采样的“全网速度排行榜”往往具有误导性。本专题专注于解释带宽、延迟、抖动与丢包的真实含义，并提供可由用户亲自复现的测试方法。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '高速与网络性能专题' }]}
+  canonical="https://jichangyanxuan.blog/topics/performance/"
+>
+  <section class="swiss-section" style="padding-top: 0;">
+    <h2 class="swiss-section-title" style="margin-bottom: 20px;">性能与测试研究文章（{articles.length} 篇）</h2>
+    <ArticleGrid articles={articles} />
+  </section>
+
+  <TopicExtras
+    methodologyPoints={[
+      '区分“服务器端口带宽上限（如 1Gbps）”与“单用户实际可获得持续吞吐”。',
+      '强调晚高峰（20:00–23:00）与非高峰时段的分开采样，以及上传、下载、抖动与丢包的完整记录。',
+      '在未进行同一宽带多日实测前，绝不生成虚假速度排名或主观打分。'
+    ]}
+    brandSlugs={['wavenet', 'yinxingren', 'laddercloud', 'wuyou', 'firefly', 'globalcloud']}
+    faqs={[
+      { q: '宣传“千兆机场”意味着我本地能跑满 1000 Mbps 吗？', a: '不等于。千兆通常指服务器网卡或节点池总共享端口规格，实际速度受同时在线人数、单用户限速策略及您本地宽带与路由器性能限制。' },
+      { q: '为什么测速很高，但看视频或开会还是卡顿？', a: '流畅度往往取决于丢包率与延迟抖动（Jitter），而不仅是峰值带宽；存在 2%–3% 丢包或剧烈抖动的线路即使瞬间峰值高也会频繁卡顿。' },
+      { q: '普通用户买回来后测速几天比较合适？', a: '建议在首月内连续 3–5 天分别在下午与晚高峰（20:00–23:00）用相同设备测试并取中位数。' }
+    ]}
+    relatedTopics={[
+      { title: '专业线路研究', href: '/topics/network/', desc: '理解 IEPL、IPLC、BGP 与中转架构差异' },
+      { title: '品牌信誉研究', href: '/topics/reputation/', desc: '核查运营历史与口碑可信度' },
+      { title: '设备兼容研究', href: '/topics/devices/', desc: '客户端内核与路由器转发性能影响' }
+    ]}
+  />
+</TopicLayout>

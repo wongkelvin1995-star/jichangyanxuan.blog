@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const tagSet = new Set<string>();
+  for (const a of articles) {
+    for (const t of a.data.tags) tagSet.add(t);
+  }
+  return Array.from(tagSet).map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      articles: articles.filter((a) => a.data.tags.includes(tag))
+    }
+  }));
+}
+
+const { tag, articles } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tag} 相关研究文章｜机场严选`}
+  description={`包含标签「${tag}」的机场严选原创研究文章列表。`}
+  noindex={true}
+>
+  <div class="swiss-container">
+    <Breadcrumbs
+      items={[
+        { label: '首页', href: '/' },
+        { label: '标签索引', href: '/tags/' },
+        { label: `#${tag}` }
+      ]}
+    />
+    <header class="swiss-hero-rule" style="padding: 28px 0 20px; border-bottom: 1px solid var(--color-border); margin-bottom: 28px;">
+      <p class="hero-eyebrow">TAG ARCHIVE</p>
+      <h1 class="page-title">标签：#{tag}</h1>
+      <p style="margin: 0; color: var(--color-text-secondary);">共找到 {articles.length} 篇相关研究文章。</p>
+    </header>
+    <ArticleGrid articles={articles} />
+  </div>
+</BaseLayout>

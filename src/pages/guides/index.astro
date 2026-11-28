@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'guides');
+articles.sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99));
+---
+
+<TopicLayout
+  title="机场严选指南：品牌筛选、购买风险与长期使用｜机场严选"
+  description="机场严选选购指南栏目：围绕机场筛选标准、品牌信誉评估、运营历史查询、信息透明度核查与购买风险控制，帮助读者建立理性的机场选购方法。"
+  eyebrow="PILLAR 01 / GUIDES"
+  h1="机场选购指南"
+  lead="选购机场的核心不是追逐最高速度宣传或最低价格，而是先核查服务商的信息透明度、运营记录与条款边界，再用最小试错成本验证自身网络环境。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '选购指南' }]}
+  canonical="https://jichangyanxuan.blog/guides/"
+>
+  <section class="pillar-intro swiss-surface">
+    <h2>本栏目解决什么问题？</h2>
+    <p>
+      面对市场上大量仅展示测速截图与返佣排名的推荐文章，普通用户很难判断一家机场是否值得长期使用。本栏目按“建立筛选标准 → 核查品牌信誉 → 识别跑路与停运风险 → 付款前逐项自检”的逻辑组织全部原创研究。
+    </p>
+    <div class="pillar-links">
+      <a href="/methodology/">查看八维严选标准 →</a>
+      <a href="/topics/purchase-risk/">进入购买风险研究中心 →</a>
+      <a href="/topics/reputation/">查看品牌信誉研究 →</a>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <div class="swiss-section-header">
+      <h2 class="swiss-section-title">选购指南全部文章（{articles.length} 篇）</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</TopicLayout>
+
+<style>
+  .pillar-intro {
+    padding: 24px;
+    margin-bottom: 12px;
+  }
+  .pillar-intro h2 {
+    font-size: 18px;
+    margin: 0 0 10px 0;
+  }
+  .pillar-intro p {
+    margin: 0 0 16px 0;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+  }
+  .pillar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+</style>

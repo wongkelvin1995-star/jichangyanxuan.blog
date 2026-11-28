@@ -1,0 +1,96 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const dimensions = [
+  { name: '品牌运营可靠性', weight: '25%', method: '交叉核查公开活跃时间线、历史档案连续性、公告频率与停运风险信号', source: '公开资料档案、历史网页记录' },
+  { name: '信息与政策透明度', weight: '15%', method: '核对价格口径、重置规则、设备限制、服务条款与退款说明是否前后一致', source: '服务商公开页面、结算条款' },
+  { name: '网络稳定性', weight: '15%', method: '基于多时段（含晚高峰）连续连接成功率、丢包率与延迟抖动评估', source: '需独立多日实测，暂无实测时不虚构' },
+  { name: '线路与网络性能', weight: '10%', method: '核查中转/专线架构说明、入口地区分布与实测下载/上传吞吐', source: '线路说明资料、可复现测速' },
+  { name: '隐私及安全政策', weight: '10%', method: '检查隐私政策原文、日志说明、客户端安全签名与凭证保护机制', source: '服务商隐私条款、安全审计' },
+  { name: '套餐长期价值', weight: '10%', method: '计算整期实付价、折合月均、每 GB 成本、流量有效期与续费机制', source: '公开价目表、套餐规则' },
+  { name: '客服与售后服务', weight: '10%', method: '验证工单入口可用性、故障公告机制及退款/升级处理边界', source: '工单通道、官方公告记录' },
+  { name: '设备与客户端兼容性', weight: '5%', method: '确认通用第三方订阅权限、各系统版本适配与同时在线设备数限制', source: '客户端兼容说明、订阅政策' }
+];
+
+const evidenceStates = [
+  { status: '已有资料支持', def: '存在可追溯、可核对的公开历史记录或官方条款文档。' },
+  { status: '服务商公开声明', def: '仅代表服务商自身宣传或面板标注，尚未经过第三方独立核验。' },
+  { status: '资料有限', def: '当前仅取得部分零散信息，尚不足以形成明确判断。' },
+  { status: '尚无实测记录', def: '本站未对该指标进行真实设备登录、下单或长期测速验证。' },
+  { status: '已核实风险', def: '存在明确证据支持的价格口径冲突、条款缺失或使用限制风险。' }
+];
+---
+
+<TopicLayout
+  title="八维严选标准与机场资料评价方法｜机场严选"
+  description="机场八维严选标准（SELECT STANDARD 8）：公开机场严选的八大研究维度、拟定权重、五级证据状态定义及拒绝虚假评分的编辑原则。"
+  eyebrow="METHODOLOGY / SELECT STANDARD 8"
+  h1="机场八维严选标准（SELECT STANDARD 8）"
+  lead="这是一套用于指导机场资料研究与购买风险评估的方法论框架。拟定权重代表研究重视程度，不代表任何品牌已获得综合评分或星级。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '八维严选标准' }]}
+  canonical="https://jichangyanxuan.blog/methodology/"
+>
+  <section class="swiss-section">
+    <h2 class="swiss-section-title" style="margin-bottom: 16px;">八大研究维度与拟定权重（总计 100%）</h2>
+    <div class="table-wrap">
+      <table class="method-table">
+        <thead>
+          <tr>
+            <th>研究维度</th>
+            <th>研究权重</th>
+            <th>核心判断方法</th>
+            <th>主要证据来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          {dimensions.map((d) => (
+            <tr>
+              <td><strong>{d.name}</strong></td>
+              <td class="weight-cell">{d.weight}</td>
+              <td>{d.method}</td>
+              <td>{d.source}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <h2 class="swiss-section-title" style="margin-bottom: 16px;">五级证据状态定义</h2>
+    <div class="swiss-grid-2">
+      {evidenceStates.map((e) => (
+        <div class="evidence-card swiss-surface">
+          <h3>{e.status}</h3>
+          <p>{e.def}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="swiss-section">
+    <div class="principle-box swiss-surface">
+      <h2>编辑独立性与数据真实性承诺</h2>
+      <ul>
+        <li>在缺乏足够、可比较的有效实测证据之前，<strong>不生成品牌综合分数、星级、百分制推荐指数或虚假排行榜</strong>。</li>
+        <li>不会将缺失的信息自动计为满分或零分，缺失项一律如实标注“资料有限”或“尚无实测记录”。</li>
+        <li>品牌推广佣金关系绝不影响风险提示与已知不足的披露，所有推广入口均添加 <code>rel="sponsored nofollow"</code> 并在页面明确披露。</li>
+      </ul>
+    </div>
+  </section>
+</TopicLayout>
+
+<style>
+  .table-wrap { width: 100%; overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); }
+  .method-table { width: 100%; border-collapse: collapse; font-size: 14.5px; text-align: left; }
+  .method-table th, .method-table td { padding: 12px 14px; border-bottom: 1px solid var(--color-border); }
+  .method-table th { background: #F1F2F4; border-bottom: 2px solid var(--color-border-strong); font-weight: 700; }
+  .weight-cell { color: var(--color-accent); font-weight: 700; white-space: nowrap; }
+  .evidence-card { padding: 18px 20px; }
+  .evidence-card h3 { font-size: 16px; margin: 0 0 6px 0; color: var(--color-accent); }
+  .evidence-card p { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+  .principle-box { padding: 24px; }
+  .principle-box h2 { font-size: 18px; margin: 0 0 12px 0; }
+  .principle-box ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .principle-box li { margin-bottom: 8px; }
+</style>

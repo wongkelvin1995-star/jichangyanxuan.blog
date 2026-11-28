@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  articles.sort((a, b) => {
+    const ao = a.data.featuredOrder ?? 999;
+    const bo = b.data.featuredOrder ?? 999;
+    if (ao !== bo) return ao - bo;
+    return b.data.publishDate.localeCompare(a.data.publishDate);
+  });
+
+  return articles.map((entry, idx) => {
+    const related = articles
+      .filter((other) => entry.data.relatedArticles.includes(other.slug))
+      .slice(0, 4)
+      .map((r) => ({
+        slug: r.slug,
+        title: r.data.title,
+        description: r.data.description,
+        categoryName: r.data.categoryName
+      }));
+
+    const prevArticle = idx > 0 ? { slug: articles[idx - 1].slug, title: articles[idx - 1].data.title } : null;
+    const nextArticle = idx < articles.length - 1 ? { slug: articles[idx + 1].slug, title: articles[idx + 1].data.title } : null;
+
+    return {
+      params: { slug: entry.slug },
+      props: { entry, related, prevArticle, nextArticle }
+    };
+  });
+}
+
+const { entry, related, prevArticle, nextArticle } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  slug={entry.slug}
+  category={entry.data.category}
+  categoryName={entry.data.categoryName}
+  tags={entry.data.tags}
+  author={entry.data.author}
+  publishDate={entry.data.publishDate}
+  updatedDate={entry.data.updatedDate}
+  sources={entry.data.sources}
+  headings={headings}
+  related={related}
+  prevArticle={prevArticle}
+  nextArticle={nextArticle}
+>
+  <Content />
+</ArticleLayout>

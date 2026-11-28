@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面不存在（404）｜机场严选"
+  description="您访问的页面不存在或已被移动，请返回首页或使用站内搜索。"
+  noindex={true}
+>
+  <div class="swiss-container">
+    <div class="not-found-box swiss-hero-rule">
+      <p class="hero-eyebrow">HTTP 404 / NOT FOUND</p>
+      <h1 class="page-title">页面不存在</h1>
+      <p class="nf-desc">
+        您访问的地址可能已变更、输入有误，或该内容尚未公开发布。您可以返回首页、浏览全部文章或使用站内搜索查找所需资料。
+      </p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn-primary">返回首页 →</a>
+        <a href="/articles/" class="nf-btn-secondary">全部文章</a>
+        <a href="/airports/" class="nf-btn-secondary">品牌资料库</a>
+        <a href="/search/" class="nf-btn-secondary">站内搜索</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found-box {
+    margin: 40px 0 64px;
+    padding: 40px 0;
+  }
+  .nf-desc {
+    max-width: 600px;
+    color: var(--color-text-secondary);
+    margin: 0 0 24px 0;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .nf-btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: var(--radius);
+  }
+  .nf-btn-primary:hover {
+    background: var(--color-accent-hover);
+    color: #fff;
+    text-decoration: none;
+  }
+  .nf-btn-secondary {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius);
+  }
+</style>

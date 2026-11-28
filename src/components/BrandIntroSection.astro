@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import brands from '../data/brands.json';
+import keywordMap from '../data/keyword-map.json';
+
+const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
+const totalPlans = brands.reduce((sum, b) => sum + (b.planCount || 0), 0);
+
+const coreValues = [
+  { num: '01', title: '品牌资料研究', desc: '梳理运营记录、入口透明度与条款边界' },
+  { num: '02', title: '套餐成本分析', desc: '区分整期实付价、每GB成本与重置规则' },
+  { num: '03', title: '网络技术研究', desc: '辨析IEPL、IPLC、BGP与可复现测速方法' },
+  { num: '04', title: '理性购买指南', desc: '强调月付试错、退款边界与预付风险控制' }
+];
+
+const stats = [
+  { label: '已收录机场品牌', value: `${brands.length} 家` },
+  { label: '历史套餐价格记录', value: `${totalPlans} 条` },
+  { label: '品牌档案研究维度', value: '28 维' },
+  { label: '已发布原创文章', value: `${publishedArticles.length} 篇` },
+  { label: 'SEO内容覆盖词库', value: `${keywordMap.length} 词` }
+];
+---
+
+<section class="swiss-section brand-intro-section" aria-labelledby="platform-intro-heading">
+  <div class="swiss-container">
+    <div class="intro-shell swiss-surface swiss-rule-top">
+      <div class="intro-main">
+        <p class="hero-eyebrow">ABOUT SELECT NETWORK / 2026</p>
+        <h2 id="platform-intro-heading" class="intro-title">
+          机场严选 · 2026专业机场推荐与理性选购研究平台
+        </h2>
+        <div class="intro-copy">
+          <p>
+            机场严选专注于机场品牌资料整理、套餐价格分析、网络线路研究、设备兼容性及长期使用价值评估，为用户提供清晰、实用的机场选购参考。
+          </p>
+          <p>
+            我们关注的不只是机场价格是否便宜，也关注品牌信息透明度、网络线路架构、流量规则、设备支持、售后服务与购买风险。通过整理不同机场的品牌档案及历史套餐记录，帮助用户根据自己的预算、设备与实际使用需求进行合理选择。
+          </p>
+          <p>
+            无论是首次了解科学上网的新手，还是关注高速网络、流媒体、AI工具及多设备使用的用户，都可以通过机场严选了解相关网络知识、套餐差异及购买前需要注意的问题。
+          </p>
+          <p class="intro-motto">
+            认真筛选，理性选择，关注长期使用价值，是机场严选的核心内容理念。
+          </p>
+        </div>
+      </div>
+
+      <div class="intro-values-grid swiss-grid-4">
+        {coreValues.map((v) => (
+          <div class="value-cell">
+            <span class="value-num">{v.num}.</span>
+            <strong class="value-title">{v.title}</strong>
+            <p class="value-desc">{v.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="intro-stats-bar" aria-label="站点资料统计">
+        {stats.map((s) => (
+          <div class="stat-item">
+            <span class="stat-value">{s.value}</span>
+            <span class="stat-label">{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro-shell {
+    padding: 32px;
+  }
+
+  .intro-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 18px 0;
+  }
+
+  .intro-copy {
+    max-width: 880px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    line-height: 1.8;
+  }
+
+  .intro-copy p {
+    margin: 0 0 12px 0;
+  }
+
+  .intro-motto {
+    color: var(--color-text);
+    font-weight: 600;
+    margin-bottom: 0 !important;
+  }
+
+  .intro-values-grid {
+    margin-top: 28px;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .value-cell {
+    padding: 18px 16px;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .value-cell:last-child {
+    border-right: none;
+  }
+
+  .value-num {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+
+  .value-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .value-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .intro-stats-bar {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .stat-item {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 14px 16px;
+  }
+
+  .stat-value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 2px;
+  }
+
+  .stat-label {
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 1023px) {
+    .value-cell:nth-child(2n) {
+      border-right: none;
+    }
+    .value-cell:nth-child(-n + 2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+    .intro-stats-bar {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .intro-shell {
+      padding: 20px;
+    }
+    .intro-title {
+      font-size: 20px;
+    }
+    .intro-stats-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

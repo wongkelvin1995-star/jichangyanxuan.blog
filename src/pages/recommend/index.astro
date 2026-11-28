@@ -1,0 +1,346 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import brands from '../../data/brands.json';
+---
+
+<TopicLayout
+  title="2026优质机场推荐与品牌综合对比｜机场严选"
+  description="2026机场推荐与品牌资料综合对比：基于18家机场公开历史资料档案，按连续序号1-18展示入门参考价、流量额度、优惠码及28维档案入口，不含虚假评分与排名。"
+  eyebrow="RECOMMEND / 2026"
+  h1="2026 优质机场推荐与品牌资料对比"
+  lead="与传统按返佣高低排列的榜单不同，本页严格依据公开资料档案展示各品牌的套餐门槛、结构特征与已知限制，帮助您按自身预算和风险偏好筛选候选服务。"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '推荐对比' }]}
+  canonical="https://jichangyanxuan.blog/recommend/"
+>
+  <div class="recommend-notice">
+    <strong>重要声明与披露：</strong>所有价格为<strong>公开历史参考记录</strong>，并非当前商家后台实时在售承诺；部分外部入口包含推广链接，详见 <a href="/disclosure/">推广披露</a>。
+  </div>
+
+  <section class="swiss-section">
+    <div class="swiss-section-header">
+      <h2 class="swiss-section-title">18 家机场品牌客观字段对照表</h2>
+      <span class="table-meta-hint">历史记录共 {brands.reduce((s, b) => s + b.planCount, 0)} 条</span>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="table-wrap desktop-compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th class="col-num">序号</th>
+            <th>机场品牌</th>
+            <th class="col-price">入门参考价（历史）</th>
+            <th>基础流量与周期</th>
+            <th class="col-num">记录数</th>
+            <th>优惠码参考</th>
+            <th>28维档案</th>
+          </tr>
+        </thead>
+        <tbody>
+          {brands.map((b, idx) => (
+            <tr>
+              <td class="col-num seq-cell">{idx + 1}</td>
+              <td>
+                <a href={`/airports/${b.slug}/`} class="brand-table-name">
+                  <strong>{b.name}</strong>
+                </a>
+                <span class="brand-table-en">{b.enName}</span>
+              </td>
+              <td class="col-price">
+                <span class="price-pill">{b.entryPrice}</span>
+              </td>
+              <td>{b.entryQuota} · {b.entryCycle}</td>
+              <td class="col-num">{b.planCount} 条</td>
+              <td>
+                {b.promoCode ? (
+                  <div class="promo-cell">
+                    <code>{b.promoCode}</code>
+                    <button type="button" class="copy-promo-btn" data-code={b.promoCode} aria-label={`复制 ${b.name} 优惠码`}>
+                      复制
+                    </button>
+                  </div>
+                ) : (
+                  <span class="no-promo">未见明确码</span>
+                )}
+              </td>
+              <td>
+                <a href={`/airports/${b.slug}/`} class="archive-link">查看28维档案 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Responsive Cards -->
+    <div class="mobile-compare-cards">
+      {brands.map((b, idx) => (
+        <article class="mobile-brand-row swiss-surface swiss-rule-top">
+          <div class="mb-row-top">
+            <span class="mb-seq">序号 {idx + 1}</span>
+            <span class="price-pill">{b.entryPrice}（历史）</span>
+          </div>
+          <h3 class="mb-name">
+            <a href={`/airports/${b.slug}/`}><strong>{b.name}</strong></a>
+            <span>{b.enName}</span>
+          </h3>
+          <div class="mb-meta">
+            <div>基础参考：{b.entryQuota} · {b.entryCycle}</div>
+            <div>历史记录：{b.planCount} 条</div>
+            {b.promoCode && (
+              <div class="promo-cell" style="margin-top: 6px;">
+                优惠码：<code>{b.promoCode}</code>
+                <button type="button" class="copy-promo-btn" data-code={b.promoCode}>复制</button>
+              </div>
+            )}
+          </div>
+          <div class="mb-actions">
+            <a href={`/airports/${b.slug}/`} class="archive-link">查看28维档案 →</a>
+            <a href={`/airports/${b.slug}/#plans`} class="mb-plans-link">套餐价格</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="table-footnote">
+      以上序号仅代表本站品牌档案展示顺序，不代表经过独立实测验证的网络性能排名。（注：原始参考索引中飞V与浪网并列第6编辑位，本表按连续展示规则顺排为 6 与 7。）
+    </p>
+  </section>
+
+  <section class="swiss-section">
+    <h2 class="swiss-section-title" style="margin-bottom: 16px;">按需求场景筛选建议</h2>
+    <div class="swiss-grid-3">
+      <div class="scenario-card swiss-rule-top">
+        <h3>低门槛月付试错</h3>
+        <p>首次购买建议优先选择提供 ¥15–¥30 月付档位的服务商，在晚高峰实际测试 7–14 天后再决定是否长期使用。</p>
+        <a href="/articles/selection-criteria/">查看筛选标准 →</a>
+      </div>
+      <div class="scenario-card swiss-rule-top">
+        <h3>关注长期风险控制</h3>
+        <p>避免直接购买缺乏退款条款的年付或超低价长期包，下单前务必对照十项检查清单逐条核对。</p>
+        <a href="/topics/purchase-risk/">进入购买风险中心 →</a>
+      </div>
+      <div class="scenario-card swiss-rule-top">
+        <h3>多设备与第三方客户端</h3>
+        <p>部分品牌入门套餐仅支持专用客户端，使用 Clash 或 Shadowrocket 的用户需提前核查第三方订阅门槛。</p>
+        <a href="/articles/multi-device/">查看多设备限制 →</a>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  document.querySelectorAll('.copy-promo-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-code') || '';
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1600);
+      } catch {
+        // Fallback ignored
+      }
+    });
+  });
+</script>
+
+<style>
+  .recommend-notice {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    padding: 14px 18px;
+    font-size: 14px;
+    color: var(--color-text);
+  }
+  .table-meta-hint {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    text-align: left;
+  }
+  .compare-table th, .compare-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .compare-table thead th {
+    background: #EFEFF1;
+    border-bottom: 2px solid var(--color-border-strong);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .compare-table tbody tr {
+    transition: background-color var(--transition-fast);
+  }
+  .compare-table tbody tr:hover {
+    background-color: #FAFAFA;
+  }
+  .col-num {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .seq-cell {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .brand-table-name {
+    color: var(--color-text);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .brand-table-name:hover {
+    color: var(--color-accent);
+  }
+  .brand-table-en {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+  .price-pill {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--color-accent);
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    padding: 2px 8px;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .promo-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .promo-cell code {
+    font-family: var(--font-mono);
+    background: var(--color-bg);
+    padding: 2px 6px;
+    border: 1px solid var(--color-border);
+    font-size: 13px;
+  }
+  .copy-promo-btn {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    font-size: 12px;
+    padding: 2px 8px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    font-weight: 600;
+  }
+  .copy-promo-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .no-promo {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  .archive-link {
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .table-footnote {
+    margin: 14px 0 0 0;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .mobile-compare-cards {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mobile-brand-row {
+    padding: 18px;
+  }
+  .mb-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .mb-seq {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .mb-name {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .mb-name a {
+    color: var(--color-text);
+  }
+  .mb-name span {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+  .mb-meta {
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .mb-actions {
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+  }
+  .mb-plans-link {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .scenario-card {
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 24px;
+  }
+  .scenario-card h3 {
+    font-size: 17px;
+    margin: 0 0 8px 0;
+  }
+  .scenario-card p {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0 0 12px 0;
+  }
+  .scenario-card a {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 767px) {
+    .desktop-compare-wrap {
+      display: none;
+    }
+    .mobile-compare-cards {
+      display: flex;
+    }
+  }
+</style>

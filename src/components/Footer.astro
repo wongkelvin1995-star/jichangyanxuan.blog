@@ -1,0 +1,117 @@
+---
+const footerLinks = [
+  { label: '关于本站', href: '/about/' },
+  { label: '联系与纠错', href: '/contact/' },
+  { label: '推广披露', href: '/disclosure/' },
+  { label: '文章归档', href: '/archives/' },
+  { label: '隐私政策', href: '/privacy/' },
+  { label: '网站地图', href: '/sitemap/' }
+];
+---
+
+<footer class="site-footer">
+  <div class="swiss-container footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">机场严选<span class="dot">.</span></div>
+      <p class="footer-desc">
+        认真筛选，理性选择，关注长期使用价值。严选每一份资料，认真分析每一种选择。
+      </p>
+    </div>
+
+    <nav class="footer-nav" aria-label="页脚导航">
+      <ul class="footer-list">
+        {footerLinks.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="swiss-container footer-bottom">
+    <p>© 2026 jichangyanxuan.blog · 机场严选（Select Network）</p>
+    <p class="footer-note">本站内容基于公开资料整理与独立研究，不构成官方承诺或绝对稳定性保证。</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    margin-top: 56px;
+    padding: 40px 0 28px;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .footer-logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 8px;
+  }
+
+  .footer-logo .dot {
+    color: var(--color-accent);
+  }
+
+  .footer-desc {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    max-width: 460px;
+  }
+
+  .footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .footer-list a {
+    font-size: 14px;
+    color: var(--color-text);
+  }
+
+  .footer-list a:hover {
+    color: var(--color-accent);
+  }
+
+  .footer-bottom {
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    .footer-inner {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

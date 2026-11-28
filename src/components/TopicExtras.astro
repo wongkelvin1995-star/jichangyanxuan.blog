@@ -1,0 +1,112 @@
+---
+import brands from '../data/brands.json';
+
+interface FAQ {
+  q: string;
+  a: string;
+}
+
+interface RelatedTopic {
+  title: string;
+  href: string;
+  desc: string;
+}
+
+interface Props {
+  methodologyTitle?: string;
+  methodologyPoints: string[];
+  brandSlugs: string[];
+  faqs: FAQ[];
+  relatedTopics: RelatedTopic[];
+}
+
+const {
+  methodologyTitle = '本专题研究方法',
+  methodologyPoints,
+  brandSlugs,
+  faqs,
+  relatedTopics
+} = Astro.props;
+
+const matchedBrands = brands.filter((b) => brandSlugs.includes(b.slug));
+---
+
+<section class="swiss-section topic-extras">
+  <div class="swiss-surface extra-box">
+    <h2>{methodologyTitle}</h2>
+    <ul class="method-list">
+      {methodologyPoints.map((pt) => (
+        <li>{pt}</li>
+      ))}
+    </ul>
+  </div>
+
+  {matchedBrands.length > 0 && (
+    <div class="extra-brands">
+      <h2 class="swiss-section-title" style="margin-bottom: 16px;">关联品牌档案参考</h2>
+      <div class="swiss-grid-3">
+        {matchedBrands.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="mini-brand-card swiss-surface">
+            <div class="mb-top">
+              <strong>{b.name}</strong>
+              <span class="mb-price">{b.entryPrice}</span>
+            </div>
+            <p>{b.coreFeatures}</p>
+            <span class="mb-link">查看28维档案 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {faqs.length > 0 && (
+    <div class="extra-faq swiss-surface">
+      <h2>本专题常见问题（FAQ）</h2>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {relatedTopics.length > 0 && (
+    <div class="extra-related">
+      <h2 class="swiss-section-title" style="margin-bottom: 16px;">相关研究专题</h2>
+      <div class="swiss-grid-3">
+        {relatedTopics.map((rt) => (
+          <a href={rt.href} class="rt-card swiss-surface">
+            <strong>{rt.title} →</strong>
+            <p>{rt.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  .topic-extras { display: flex; flex-direction: column; gap: 36px; }
+  .extra-box { padding: 24px; }
+  .extra-box h2, .extra-faq h2 { font-size: 19px; margin: 0 0 14px 0; }
+  .method-list { margin: 0; padding-left: 20px; font-size: 15px; color: var(--color-text-secondary); line-height: 1.8; }
+  .method-list li { margin-bottom: 8px; }
+  .mini-brand-card { display: block; padding: 18px; text-decoration: none; color: var(--color-text); border-top: 2px solid var(--color-border-strong); }
+  .mini-brand-card:hover { border-color: var(--color-accent); text-decoration: none; }
+  .mb-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .mb-price { color: var(--color-accent); font-weight: 700; font-size: 13.5px; }
+  .mini-brand-card p { margin: 0 0 10px 0; font-size: 13px; color: var(--color-text-secondary); line-height: 1.55; }
+  .mb-link { font-size: 13px; font-weight: 700; color: var(--color-accent); }
+  .extra-faq { padding: 24px; }
+  .faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .faq-item { border-top: 1px solid var(--color-border); padding-top: 10px; }
+  .faq-item summary { font-weight: 700; font-size: 15px; cursor: pointer; padding: 4px 0; }
+  .faq-item p { margin: 8px 0 4px 0; font-size: 14.5px; color: var(--color-text-secondary); line-height: 1.75; }
+  .rt-card { display: block; padding: 18px; text-decoration: none; color: var(--color-text); }
+  .rt-card:hover { border-color: var(--color-accent); text-decoration: none; }
+  .rt-card strong { display: block; font-size: 16px; margin-bottom: 6px; }
+  .rt-card p { margin: 0; font-size: 13.5px; color: var(--color-text-secondary); }
+</style>

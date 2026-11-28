@@ -1,0 +1,337 @@
+<div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" hidden>
+  <div class="search-backdrop" data-close-search></div>
+  <div class="search-dialog">
+    <div class="search-dialog-header">
+      <h2 id="search-modal-title" class="search-dialog-title">站内搜索</h2>
+      <button type="button" class="search-close-btn" data-close-search aria-label="关闭搜索">关闭 (ESC)</button>
+    </div>
+
+    <form action="/search/" method="get" class="search-form" id="modal-search-form">
+      <label for="modal-search-input" class="sr-only">输入中文、英文或品牌别名关键词</label>
+      <input
+        id="modal-search-input"
+        name="q"
+        type="search"
+        placeholder="搜索文章、品牌名或关键词（如：灵动云、IEPL、年付、Clash）"
+        autocomplete="off"
+      />
+      <button type="submit" class="search-submit-btn">搜索</button>
+    </form>
+
+    <div class="search-hints" id="modal-search-hints">
+      <span>热门检索：</span>
+      <button type="button" class="hint-chip" data-query="灵动云">灵动云</button>
+      <button type="button" class="hint-chip" data-query="靠谱机场">靠谱机场</button>
+      <button type="button" class="hint-chip" data-query="IEPL">IEPL</button>
+      <button type="button" class="hint-chip" data-query="年付">年付</button>
+      <button type="button" class="hint-chip" data-query="Windows">Windows</button>
+      <button type="button" class="hint-chip" data-query="VPN">VPN</button>
+    </div>
+
+    <div id="modal-search-results" class="modal-results" aria-live="polite"></div>
+
+    <div class="search-dialog-footer">
+      <a href="/search/" id="modal-view-all-link">前往完整搜索页 →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('search-modal');
+  const input = document.getElementById('modal-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('modal-search-results');
+  const viewAllLink = document.getElementById('modal-view-all-link') as HTMLAnchorElement | null;
+
+  let searchData: Array<{
+    title: string;
+    url: string;
+    type: string;
+    category?: string;
+    excerpt: string;
+    keywords: string[];
+    body: string;
+  }> | null = null;
+
+  async function loadIndex() {
+    if (searchData) return searchData;
+    try {
+      const res = await fetch('/search-index.json');
+      if (res.ok) {
+        searchData = await res.json();
+      }
+    } catch {
+      searchData = [];
+    }
+    return searchData || [];
+  }
+
+  function escapeHtml(str: string) {
+    return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m] || m));
+  }
+
+  function highlight(text: string, q: string) {
+    const safe = escapeHtml(text);
+    if (!q) return safe;
+    const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
+  }
+
+  async function runQuickSearch(query: string) {
+    if (!resultsEl) return;
+    const q = query.trim();
+    if (viewAllLink) {
+      viewAllLink.href = q ? `/search/?q=${encodeURIComponent(q)}` : '/search/';
+    }
+    if (!q) {
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const data = await loadIndex();
+    const ql = q.toLowerCase();
+    const scored = data
+      .map((item) => {
+        let score = 0;
+        const titleL = item.title.toLowerCase();
+        const kwL = item.keywords.join(' ').toLowerCase();
+        const exL = item.excerpt.toLowerCase();
+        const bodyL = item.body.toLowerCase();
+        if (titleL.includes(ql)) score += 10;
+        if (kwL.includes(ql)) score += 8;
+        if (exL.includes(ql)) score += 4;
+        if (bodyL.includes(ql)) score += 2;
+        return { item, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+
+    if (scored.length === 0) {
+      resultsEl.innerHTML = `<p class="no-results">未找到与「${escapeHtml(q)}」直接相关的结果，可尝试更换关键词或前往<a href="/articles/">全部文章</a>浏览。</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = scored
+      .map(
+        ({ item }) => `
+        <a href="${item.url}" class="modal-result-item">
+          <div class="modal-result-meta">${escapeHtml(item.type)}${item.category ? ' · ' + escapeHtml(item.category) : ''}</div>
+          <div class="modal-result-title">${highlight(item.title, q)}</div>
+          <div class="modal-result-excerpt">${highlight(item.excerpt.slice(0, 110), q)}...</div>
+        </a>
+      `
+      )
+      .join('');
+  }
+
+  function openModal() {
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    loadIndex();
+    setTimeout(() => input?.focus(), 30);
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (window.location.pathname === '/search/') return;
+      e.preventDefault();
+      openModal();
+    });
+  });
+
+  document.querySelectorAll('[data-close-search]').forEach((el) => {
+    el.addEventListener('click', closeModal);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) {
+      closeModal();
+    }
+  });
+
+  input?.addEventListener('input', (e) => {
+    runQuickSearch((e.target as HTMLInputElement).value);
+  });
+
+  document.querySelectorAll('.hint-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.getAttribute('data-query') || '';
+      if (input) {
+        input.value = q;
+        runQuickSearch(q);
+        input.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 64px 16px 24px;
+  }
+
+  .search-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(37, 43, 50, 0.45);
+  }
+
+  .search-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-top: 4px solid var(--color-hero-rule);
+    padding: 24px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .search-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .search-dialog-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .search-close-btn {
+    background: none;
+    border: 1px solid var(--color-border);
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .search-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-form input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+  }
+
+  .search-submit-btn {
+    padding: 10px 18px;
+    background: var(--color-accent);
+    color: #fff;
+    border: 0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+
+  .search-hints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .hint-chip {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 2px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--color-text);
+  }
+
+  .hint-chip:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .modal-results {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 42vh;
+  }
+
+  :global(.modal-result-item) {
+    display: block;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  :global(.modal-result-item:hover) {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  :global(.modal-result-meta) {
+    font-size: 12px;
+    color: var(--color-accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  :global(.modal-result-title) {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  :global(.modal-result-excerpt) {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  :global(.modal-result-item mark) {
+    background: #FCE8E6;
+    color: var(--color-accent);
+    padding: 0 2px;
+  }
+
+  :global(.no-results) {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 8px 0;
+  }
+
+  .search-dialog-footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '../../../layouts/TopicLayout.astro';
+import ArticleGrid from '../../../components/ArticleGrid.astro';
+
+export async function getStaticPaths() {
+  const PAGE_SIZE = 12;
+  const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+  allArticles.sort((a, b) => {
+    const ao = a.data.featuredOrder ?? 999;
+    const bo = b.data.featuredOrder ?? 999;
+    if (ao !== bo) return ao - bo;
+    return b.data.publishDate.localeCompare(a.data.publishDate);
+  });
+  const totalPages = Math.ceil(allArticles.length / PAGE_SIZE);
+  const paths = [];
+  for (let p = 2; p <= totalPages; p++) {
+    paths.push({
+      params: { page: String(p) },
+      props: {
+        currentPage: p,
+        totalPages,
+        articles: allArticles.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE)
+      }
+    });
+  }
+  return paths;
+}
+
+const { currentPage, totalPages, articles } = Astro.props;
+---
+
+<TopicLayout
+  title={`全部原创文章第 ${currentPage} 页｜机场严选`}
+  description={`机场严选全部原创文章索引第 ${currentPage} 页，浏览品牌信誉、线路架构、套餐成本与多设备使用研究。`}
+  eyebrow={`ARTICLES / PAGE ${currentPage}`}
+  h1={`全部原创文章（第 ${currentPage} 页）`}
+  lead="继续浏览机场严选的原创选购标准、技术分析与风险研究文章。"
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '全部文章', href: '/articles/' },
+    { label: `第 ${currentPage} 页` }
+  ]}
+  canonical={`https://jichangyanxuan.blog/articles/page/${currentPage}/`}
+>
+  <ArticleGrid articles={articles} />
+
+  <nav class="pagination" aria-label="文章分页导航">
+    <span class="page-current">第 {currentPage} / {totalPages} 页</span>
+    <div class="page-links">
+      <a href={currentPage === 2 ? '/articles/' : `/articles/page/${currentPage - 1}/`} class="page-prev">← 上一页</a>
+      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+        <a
+          href={p === 1 ? '/articles/' : `/articles/page/${p}/`}
+          class:list={['page-num', { 'is-active': p === currentPage }]}
+          aria-current={p === currentPage ? 'page' : undefined}
+        >
+          {p}
+        </a>
+      ))}
+      {currentPage < totalPages && (
+        <a href={`/articles/page/${currentPage + 1}/`} class="page-next">下一页 →</a>
+      )}
+    </div>
+  </nav>
+</TopicLayout>
+
+<style>
+  .pagination {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .page-current { font-size: 14px; color: var(--color-text-secondary); }
+  .page-links { display: flex; align-items: center; gap: 8px; }
+  .page-num, .page-prev, .page-next {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .page-num.is-active {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+</style>
